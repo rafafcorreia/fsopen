@@ -341,6 +341,22 @@ describe('when there are blogs already', () => {
       assert.deepStrictEqual(response.body, {})
     })
   });
+
+  test('delete a blog with a non-existing id fails with code 404', async (t) => {
+    const blogsBefore = await helper.blogsInDb(false);
+    const nonExistingId = await helper.nonExistingId();
+
+    const response = await api.delete(`/api/blogs/${nonExistingId}`).expect(404);
+    const blogsAfter = await helper.blogsInDb(false);
+
+    await t.test('and returns nothing', () => {
+      assert.deepStrictEqual(response.body, {});
+    })
+
+    await t.test('and nothing is changed in db', () => {
+      assert.deepStrictEqual(blogsAfter, blogsBefore);
+    });
+  });
 });
 
 
