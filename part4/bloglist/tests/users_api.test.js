@@ -19,13 +19,15 @@ after(async () => {
 });
 
 describe('given there is no users', () => {
-  test('get all users returns an empty list', async () => {
-    const users = await api
+  test('get all users succeeds with status 200', async (t) => {
+    const response = await api
       .get('/api/users')
       .expect(200)
       .expect('Content-Type', /application\/json/);
 
-    assert.deepStrictEqual(users.body, []);
+    t.test('and only returns an empty list', () => {
+      assert.deepStrictEqual(response.body, []);
+    })
   });
 });
 
@@ -41,6 +43,11 @@ describe('given there are users with blogs', () => {
         username: 'foo',
         name: 'User Foo',
         password: 'Supersecret234#',
+      },
+      {
+        username: 'bar',
+        name: 'User Bar',
+        password: 'Supersecret345#',
       },
     ];
 
@@ -58,6 +65,13 @@ describe('given there are users with blogs', () => {
         url: 'https://learn-cs.test/',
         likes: 199,
         username: 'root'
+      },
+      {
+        title: 'Systems Design',
+        author: 'John Test',
+        url: 'https://learn-systems-design.test/',
+        likes: 30,
+        username: 'root'
       }
     ];
 
@@ -65,7 +79,7 @@ describe('given there are users with blogs', () => {
     await helper.createBlogs(t.initialBlogs);
   })
 
-  test('get all users', async (t) => {
+  test('get all users succeeds with code 200 and returns correct populated content', async () => {
     const expectedUsers = await helper.usersInDb()
 
     const response = await api
@@ -73,43 +87,29 @@ describe('given there are users with blogs', () => {
       .expect(200)
       .expect('Content-Type', /application\/json/);
 
-    const users = response.body;
-
-    await t.test('returns correct length', () => {
-      assert.strictEqual(users.length, expectedUsers.length);
-    });
-
-    await t.test('returns correct content', () => {
-      assert.deepStrictEqual(users, expectedUsers);
-    });
-
-    await t.test('returns only expected properties', () => {
-      const expectedKeys = expectedUsers.map(() => ['blogs', 'id', 'name', 'username']);
-      const actualKeys = users.map((u) => Object.keys(u).sort());
-      assert.deepStrictEqual(actualKeys, expectedKeys);
-    });
+    assert.deepStrictEqual(response.body, expectedUsers);
   });
 
-  test('create user with 3 characters long username and password', async (t) => {
-    const usersBefore = await helper.usersInDb();
+  test('create user with 3 characters long username and password succeeds with status 201', async (t) => {
+    const usersBefore = await helper.usersInDb(false);
 
-    const user = {
-      username: 'bar',
-      name: 'John Doe',
+    const newUser = {
+      username: 'abc',
+      name: 'Test name',
       password: '123',
     };
 
     const response = await api
       .post('/api/users')
-      .send(user)
+      .send(newUser)
       .expect(201)
       .expect('Content-Type', /application\/json/);
 
     const returnedUser = response.body;
-    const usersAfter = await helper.usersInDb();
+    const usersAfter = await helper.usersInDb(false);
 
     await t.test('returns the correct content', () => {
-      const { username, name } = user;
+      const { username, name } = newUser;
       const expectedUser = { username, name, blogs: [] };
       assert.partialDeepStrictEqual(returnedUser, expectedUser);
     });
@@ -121,8 +121,8 @@ describe('given there are users with blogs', () => {
     });
 
     await t.test('is persisted correctly', () => {
-      const savedUser = usersAfter.find((u) => u.username === user.username);
-      const { username, name } = user;
+      const savedUser = usersAfter.find((u) => u.username === newUser.username);
+      const { username, name } = newUser;
       const expectedUser = { username, name, blogs: [] };
       assert.partialDeepStrictEqual(savedUser, expectedUser);
     });
@@ -137,8 +137,8 @@ describe('given there are users with blogs', () => {
     const usersBefore = await helper.usersInDb();
 
     const user = {
-      username: 'ba',
-      name: 'John Doe',
+      username: 'ab',
+      name: 'Test name',
       password: '123',
     };
 
@@ -165,8 +165,8 @@ describe('given there are users with blogs', () => {
     const usersBefore = await helper.usersInDb();
 
     const user = {
-      username: 'bar',
-      name: 'John Doe',
+      username: 'abc',
+      name: 'Test name',
       password: '12',
     };
 
@@ -194,7 +194,7 @@ describe('given there are users with blogs', () => {
 
     const user = {
       username: 'foo',
-      name: 'John Doe',
+      name: 'Test name',
       password: '123',
     };
 
@@ -213,14 +213,11 @@ describe('given there are users with blogs', () => {
       });
     });
     await t.test(
-      'without replacing the user that already had that username',
+      'without changing users records',
       () => {
         assert.deepStrictEqual(usersAfter, usersBefore);
       },
     );
-    await t.test('without changing the users list length', () => {
-      assert.strictEqual(usersAfter.length, usersBefore.length);
-    });
   });
 
   test('create user without username fails with status code 400', async (t) => {
@@ -228,7 +225,7 @@ describe('given there are users with blogs', () => {
     const usersBefore = await helper.usersInDb();
 
     const user = {
-      name: 'John Doe',
+      name: 'Test name',
       password: '123',
     };
 
@@ -256,8 +253,8 @@ describe('given there are users with blogs', () => {
     const usersBefore = await helper.usersInDb();
 
     const user = {
-      username: 'bar',
-      name: 'John Doe',
+      username: 'abc',
+      name: 'Test name',
     };
 
     const response = await api
@@ -280,11 +277,11 @@ describe('given there are users with blogs', () => {
     });
   });
 
-  test('create user without name', async (t) => {
+  test('create user without name succeeds with code 201', async (t) => {
     const usersBefore = await helper.usersInDb();
 
     const user = {
-      username: 'bar',
+      username: 'abc',
       password: '123'
     };
 
