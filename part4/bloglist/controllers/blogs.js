@@ -1,6 +1,7 @@
 const blogsRouter = require('express').Router();
 const Blog = require('../models/blog');
 const User = require('../models/user')
+const jwt = require('jsonwebtoken')
 
 blogsRouter.get('/', async (request, response) => {
   const blogs = await Blog.find({}).populate('user', { username: 1, name: 1, id: 1 });
@@ -9,30 +10,41 @@ blogsRouter.get('/', async (request, response) => {
 
 blogsRouter.post('/', async (request, response) => {
   const { title, url, author, likes } = request.body;
+  const token = request.header('Authorization')
+  const cleanedToken = token && token.startsWith('Bearer ') ? token.replace('Bearer ', '') : null;
+
+  if (!cleanedToken) {
+    return response.status(403).json({ error: 'Bearer token is required' })
+  }
+
+  const decodedToken = jwt.verify(cleanedToken, process.env.SECRET)
+
+  if (!decodedToken.id) {
+    return response.status(403).json({ error: 'token invalid' })
+  }
+
+  const user = await User.findById(decodedToken.id);
+
+  if (!user) {
+    return response.status(403).json({ error: 'current session is invalid. Please login again before continuing' })
+  }
+
 
   if (!title || !url) {
     return response.status(400).json({ error: 'title and url are required' });
   }
-
-  const users = await User.find({})
-
-  if (users.length < 1) {
-    return response.status(400).json({ error: 'no user found to associate with the blog' })
-  }
-
-  const firstUser = users[0]
 
   const blog = new Blog({
     title,
     author,
     url,
     likes,
-    user: firstUser.id
+    user: user.id
   });
 
   const savedBlog = await blog.save();
-  firstUser.blogs = firstUser.blogs.concat(savedBlog.id);
-  await firstUser.save()
+  user.blogs = user.blogs.concat(savedBlog.id);
+  await user.save()
   response.status(201).json(savedBlog);
 });
 
