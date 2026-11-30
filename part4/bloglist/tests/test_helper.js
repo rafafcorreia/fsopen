@@ -68,11 +68,19 @@ const createBlogs = async (blogs) => {
   }
 }
 
+const nonExistingId = async () => {
+  const blog = new Blog({ title: 'Lorem Ipsum Test', url: 'https://test-blog.info/' });
+  await blog.save();
+  await blog.deleteOne();
+  return blog._id.toString();
+};
+
 module.exports = {
   initialBlogs,
   blogsInDb,
   getRandom,
   createUsers,
   usersInDb,
-  createBlogs
+  createBlogs,
+  nonExistingId
 };

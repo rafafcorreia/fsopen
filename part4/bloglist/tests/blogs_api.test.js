@@ -299,6 +299,27 @@ describe('when there are blogs already', () => {
     })
   });
 
+  test('update a blog with id of a non-existing blog fails with code 404', async (t) => {
+    const blogsBefore = await helper.blogsInDb(false);
+    const randomBlog = helper.getRandom(blogsBefore);
+    const changedBlog = { ...randomBlog, likes: randomBlog.likes + 1 };
+    const nonExistingId = await helper.nonExistingId();
+
+    const response = await api
+      .put(`/api/blogs/${nonExistingId}`)
+      .send(changedBlog)
+      .expect(404)
+
+    const blogsAfter = await helper.blogsInDb(false);
+
+    await t.test('and returns nothing', () => {
+      assert.deepStrictEqual(response.body, {});
+    })
+
+    await t.test('and nothing is changed in db', () => {
+      assert.deepStrictEqual(blogsAfter, blogsBefore);
+    });
+  });
 
   test('delete a blog with valid id succeeds with status code 204', async (t) => {
     const blogsBefore = await helper.blogsInDb(false);
