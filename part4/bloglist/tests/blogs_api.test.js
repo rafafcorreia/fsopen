@@ -359,6 +359,34 @@ describe('when there are blogs already', () => {
   });
 });
 
+describe('when there is no blogs', () => {
+  beforeEach(async (t) => {
+    t.initialUsers = [
+      {
+        username: 'root',
+        name: 'admin',
+        password: 'Supersecret123#',
+      },
+      {
+        username: 'foo',
+        name: 'User Foo',
+        password: 'Supersecret234#',
+      },
+    ];
+
+    await helper.createUsers(t.initialUsers)
+  });
+
+  test('get all blogs succeeds with code 200', async (t) => {
+    const response = await api.get('/api/blogs').expect(200).expect('Content-Type', /application\/json/)
+
+    await t.test('and only returns an empty list', () => {
+      assert.deepStrictEqual(response.body, [])
+    });
+  })
+
+})
+
 
 after(async () => {
   await mongoose.connection.close();
