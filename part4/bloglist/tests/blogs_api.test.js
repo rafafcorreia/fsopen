@@ -58,25 +58,25 @@ describe('when there are blogs already', () => {
       .expect(200)
       .expect('Content-Type', /application\/json/);
 
-    t.test('and returns correct amount', async () => {
+    await t.test('and returns correct amount', () => {
       assert.strictEqual(response.body.length, t.initialBlogs.length);
     });
 
-    t.test('and returns correct content', async () => {
+    await t.test('and returns correct content and its populated', () => {
       assert.deepStrictEqual(response.body, blogsBefore);
     });
   })
 
-  test('create a blog with valid request', async (t) => {
+  test('create a blog with valid request succeeds with code 201', async (t) => {
     const newBlog = {
       title: 'A valid blog',
       author: 'John Doe',
-      url: 'https://test-site.info/',
+      url: 'https://test-valid-blog.info/',
       likes: 99,
     };
 
-    const blogsBefore = await helper.blogsInDb();
-    const usersBefore = await helper.usersInDb()
+    const blogsBefore = await helper.blogsInDb(false);
+    const usersBefore = await helper.usersInDb(false);
 
     const response = await api
       .post('/api/blogs')
@@ -84,33 +84,38 @@ describe('when there are blogs already', () => {
       .expect(201)
       .expect('Content-Type', /application\/json/);
 
-    const blogsAfter = await helper.blogsInDb();
+    const blogsAfter = await helper.blogsInDb(false);
     const savedBlog = blogsAfter.find((b) => b.title === newBlog.title);
 
-    t.test('increases blogs length by 1', () => {
+    await t.test('increases blogs length by 1', () => {
       assert.strictEqual(
         blogsAfter.length,
         blogsBefore.length + 1
       );
     })
 
-    t.test('is stored successfully', () => {
+    await t.test('is stored with data sent', () => {
       assert.partialDeepStrictEqual(savedBlog, newBlog);
     });
 
-    t.test('references the first user', () => {
-      const { username, name, id } = usersBefore[0]
-      const expectedUser = { username, name, id }
-      assert.deepStrictEqual(savedBlog.user, expectedUser)
+    await t.test('is stored with reference to first user id and its not populated', () => {
+      const expectedUserId = usersBefore[0].id
+      assert.deepStrictEqual(savedBlog.user, expectedUserId)
     })
 
-    t.test('returns the new blog correctly', () => {
+    await t.test('returns the new blog with data sent', () => {
       assert.partialDeepStrictEqual(response.body, newBlog)
     })
 
-    t.test('returns new blog with reference to first user id', () => {
-      const {id} = usersBefore[0]
-      assert.strictEqual(response.body.user, id)
+    await t.test('returns new blog with reference to first user id', () => {
+      const expectedUserId = usersBefore[0].id
+      assert.strictEqual(response.body.user, expectedUserId)
+    })
+
+    await t.test('returns only the expected properties', () => {
+      const expectedKeys = ['author', 'id', 'likes', 'title', 'url', 'user']
+      const actualKeys = Object.keys(response.body).sort()
+      assert.deepStrictEqual(actualKeys, expectedKeys)
     })
   });
 
@@ -118,44 +123,84 @@ describe('when there are blogs already', () => {
     const newBlog = {
       title: 'Blog without likes',
       author: 'John Doe',
-      url: 'https://test-site.info/',
+      url: 'https://test-without-likes.info/',
     };
 
-    await api
+    const blogsBefore = await helper.blogsInDb(false)
+    const usersBefore = await helper.usersInDb(false)
+
+    const response = await api
       .post('/api/blogs')
       .send(newBlog)
       .expect(201)
       .expect('Content-Type', /application\/json/);
 
-    const blogsAfter = await helper.blogsInDb();
+    const blogsAfter = await helper.blogsInDb(false);
+    const savedBlog = blogsAfter.find((b) => b.title === newBlog.title);
 
-    t.test('stores with 0 likes', async () => {
-      const expectedBlog = { ...newBlog, likes: 0 };
-      const savedBlog = blogsAfter.find((b) => b.title === newBlog.title);
-      assert.strictEqual(savedBlog.likes, expectedBlog.likes);
+    await t.test('stores with 0 likes', () => {
+      assert.strictEqual(savedBlog.likes, 0);
+    })
+
+    await t.test('increases blogs length by 1', () => {
+      assert.strictEqual(
+        blogsAfter.length,
+        blogsBefore.length + 1
+      );
+    })
+
+    await t.test('is stored with data sent', () => {
+      const expectedBlog = { ...newBlog, likes: 0 }
+      assert.partialDeepStrictEqual(savedBlog, expectedBlog);
+    });
+
+    await t.test('is stored with reference to first user id and its not populated', () => {
+      const expectedUserId = usersBefore[0].id
+      assert.deepStrictEqual(savedBlog.user, expectedUserId)
+    })
+
+    await t.test('returns the new blog with data sent', () => {
+      const expectedBlog = { ...newBlog, likes: 0 }
+      assert.partialDeepStrictEqual(response.body, expectedBlog)
+    })
+
+    await t.test('returns new blog with reference to first user id', () => {
+      const expectedUserId = usersBefore[0].id
+      assert.strictEqual(response.body.user, expectedUserId)
+    })
+
+    await t.test('returns only the expected properties', () => {
+      const expectedKeys = ['author', 'id', 'likes', 'title', 'url', 'user']
+      const actualKeys = Object.keys(response.body).sort()
+      assert.deepStrictEqual(actualKeys, expectedKeys)
     })
   })
 
   test('create blog without title fails with 400 status code', async (t) => {
-    const blogsBefore = await helper.blogsInDb()
+    const blogsBefore = await helper.blogsInDb(false)
 
     const newBlog = {
       author: 'Without title',
-      url: 'https://test-site.info/',
+      url: 'https://test-without-title.info/',
       likes: 99,
     };
 
-    await api.post('/api/blogs').send(newBlog).expect(400);
+    const response = await api.post('/api/blogs').send(newBlog).expect(400);
 
-    const blogsAfter = await helper.blogsInDb();
+    const blogsAfter = await helper.blogsInDb(false);
 
-    t.test('without storing it', async () => {
+    await t.test('without storing it', () => {
       assert.deepStrictEqual(blogsAfter, blogsBefore);
+    })
+
+    await t.test('returns only the expected error message', () => {
+      const expectedResponse = { error: 'title and url are required' }
+      assert.deepStrictEqual(response.body, expectedResponse)
     })
   });
 
   test('without url fails with 400 status code', async (t) => {
-    const blogsBefore = await helper.blogsInDb()
+    const blogsBefore = await helper.blogsInDb(false)
 
     const newBlog = {
       title: 'Without url',
@@ -163,14 +208,20 @@ describe('when there are blogs already', () => {
       likes: 99,
     };
 
-    await api.post('/api/blogs').send(newBlog).expect(400);
+    const response = await api.post('/api/blogs').send(newBlog).expect(400);
 
-    const blogsAfter = await helper.blogsInDb();
+    const blogsAfter = await helper.blogsInDb(false);
 
-    t.test('without storing it', async () => {
+    await t.test('without storing it', () => {
       assert.deepStrictEqual(blogsAfter, blogsBefore);
     })
+
+    await t.test('returns only the expected error message', () => {
+      const expectedResponse = { error: 'title and url are required' }
+      assert.deepStrictEqual(response.body, expectedResponse)
+    });
   });
+
   test('update a blog with valid id and data succeeds with status code 200', async (t) => {
     const blogsBefore = await helper.blogsInDb(false);
     const randomBlog = helper.getRandom(blogsBefore);
@@ -183,31 +234,39 @@ describe('when there are blogs already', () => {
 
     const blogsAfter = await helper.blogsInDb(false);
 
-    t.test('and it returns the updated blog', async () => {
+    await t.test('and it returns the updated blog', () => {
       assert.deepStrictEqual(response.body, changedBlog);
     })
 
-    t.test('and the change is persisted', async () => {
+    await t.test('and the change is persisted', () => {
       const updatedBlog = blogsAfter.find((b) => b.id === changedBlog.id);
       assert.deepStrictEqual(updatedBlog, changedBlog);
     });
+
+    await t.test('and the blogs length is maintained', () => {
+      assert.strictEqual(blogsAfter.length, blogsBefore.length)
+    })
   });
 
 
   test('delete a blog with valid id succeeds with status code 204', async (t) => {
-    const blogsBefore = await helper.blogsInDb();
+    const blogsBefore = await helper.blogsInDb(false);
     const randomBlog = helper.getRandom(blogsBefore);
 
-    await api.delete(`/api/blogs/${randomBlog.id}`).expect(204);
-    const blogsAfter = await helper.blogsInDb();
+    const response = await api.delete(`/api/blogs/${randomBlog.id}`).expect(204);
+    const blogsAfter = await helper.blogsInDb(false);
 
-    t.test('and the blog length is decreased by 1 in db', async () => {
+    await t.test('and the blog length is decreased by 1 in db', () => {
       assert.strictEqual(blogsAfter.length, blogsBefore.length - 1);
     });
 
-    t.test('and its not stored anymore', async () => {
+    await t.test('and its not stored anymore', () => {
       const removedBlog = blogsAfter.some((b) => b.id === randomBlog.id);
       assert.strictEqual(removedBlog, false);
+    })
+
+    await t.test('and it returns nothing', () => {
+      assert.deepStrictEqual(response.body, {})
     })
   });
 });
