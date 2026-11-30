@@ -14,19 +14,19 @@ blogsRouter.post('/', async (request, response) => {
   const cleanedToken = token && token.startsWith('Bearer ') ? token.replace('Bearer ', '') : null;
 
   if (!cleanedToken) {
-    return response.status(403).json({ error: 'Bearer token is required' })
+    return response.status(401).json({ error: 'Bearer token is required' })
   }
 
   const decodedToken = jwt.verify(cleanedToken, process.env.SECRET)
 
   if (!decodedToken.id) {
-    return response.status(403).json({ error: 'token invalid' })
+    return response.status(401).json({ error: 'token invalid' })
   }
 
   const user = await User.findById(decodedToken.id);
 
   if (!user) {
-    return response.status(403).json({ error: 'current session is invalid. Please login again before continuing' })
+    return response.status(401).json({ error: 'current session is invalid. Please login again before continuing' })
   }
 
 
