@@ -27,6 +27,11 @@ describe('when there are blogs already', () => {
         name: 'User Foo',
         password: 'Supersecret234#',
       },
+      {
+        username: 'bar',
+        name: 'User Bar',
+        password: 'Supersecret345#',
+      },
     ];
 
     t.initialBlogs = [
@@ -77,9 +82,12 @@ describe('when there are blogs already', () => {
 
     const blogsBefore = await helper.blogsInDb(false);
     const usersBefore = await helper.usersInDb(false);
+    const loginUser = usersBefore[1]
+    const token = helper.generateToken(loginUser.id, loginUser.username)
 
     const response = await api
       .post('/api/blogs')
+      .auth(token, { type: 'bearer' })
       .send(newBlog)
       .expect(201)
       .expect('Content-Type', /application\/json/);
@@ -98,8 +106,8 @@ describe('when there are blogs already', () => {
       assert.partialDeepStrictEqual(savedBlog, newBlog);
     });
 
-    await t.test('is stored with reference to first user id and its not populated', () => {
-      const expectedUserId = usersBefore[0].id
+    await t.test('is stored with reference to token\'s user id and its not populated', () => {
+      const expectedUserId = loginUser.id
       assert.deepStrictEqual(savedBlog.user, expectedUserId)
     })
 
@@ -107,8 +115,8 @@ describe('when there are blogs already', () => {
       assert.partialDeepStrictEqual(response.body, newBlog)
     })
 
-    await t.test('returns new blog with reference to first user id', () => {
-      const expectedUserId = usersBefore[0].id
+    await t.test('returns new blog with reference to token\'s user id', () => {
+      const expectedUserId = loginUser.id
       assert.strictEqual(response.body.user, expectedUserId)
     })
 
@@ -128,9 +136,12 @@ describe('when there are blogs already', () => {
 
     const blogsBefore = await helper.blogsInDb(false)
     const usersBefore = await helper.usersInDb(false)
+    const loginUser = usersBefore[1]
+    const token = helper.generateToken(loginUser.id, loginUser.username)
 
     const response = await api
       .post('/api/blogs')
+      .auth(token, {type: 'bearer'})
       .send(newBlog)
       .expect(201)
       .expect('Content-Type', /application\/json/);
@@ -154,8 +165,8 @@ describe('when there are blogs already', () => {
       assert.partialDeepStrictEqual(savedBlog, expectedBlog);
     });
 
-    await t.test('is stored with reference to first user id and its not populated', () => {
-      const expectedUserId = usersBefore[0].id
+    await t.test('is stored with reference to token\'s id and its not populated', () => {
+      const expectedUserId = loginUser.id
       assert.deepStrictEqual(savedBlog.user, expectedUserId)
     })
 
@@ -164,8 +175,8 @@ describe('when there are blogs already', () => {
       assert.partialDeepStrictEqual(response.body, expectedBlog)
     })
 
-    await t.test('returns new blog with reference to first user id', () => {
-      const expectedUserId = usersBefore[0].id
+    await t.test('returns new blog with reference to token\'s id', () => {
+      const expectedUserId = loginUser.id
       assert.strictEqual(response.body.user, expectedUserId)
     })
 
@@ -185,9 +196,12 @@ describe('when there are blogs already', () => {
 
     const blogsBefore = await helper.blogsInDb(false)
     const usersBefore = await helper.usersInDb(false)
+    const loginUser = usersBefore[1]
+    const token = helper.generateToken(loginUser.id, loginUser.username)
 
     const response = await api
       .post('/api/blogs')
+      .auth(token, {type: 'bearer'})
       .send(newBlog)
       .expect(201)
       .expect('Content-Type', /application\/json/);
@@ -206,8 +220,8 @@ describe('when there are blogs already', () => {
       assert.partialDeepStrictEqual(savedBlog, newBlog);
     });
 
-    await t.test('is stored with reference to first user id and its not populated', () => {
-      const expectedUserId = usersBefore[0].id
+    await t.test('is stored with reference to token\'s id and its not populated', () => {
+      const expectedUserId = loginUser.id
       assert.deepStrictEqual(savedBlog.user, expectedUserId)
     })
 
@@ -215,8 +229,8 @@ describe('when there are blogs already', () => {
       assert.partialDeepStrictEqual(response.body, newBlog)
     })
 
-    await t.test('returns new blog with reference to first user id', () => {
-      const expectedUserId = usersBefore[0].id
+    await t.test('returns new blog with reference to token\'s id', () => {
+      const expectedUserId = loginUser.id
       assert.strictEqual(response.body.user, expectedUserId)
     })
 
@@ -229,6 +243,9 @@ describe('when there are blogs already', () => {
 
   test('create blog without title fails with 400 status code', async (t) => {
     const blogsBefore = await helper.blogsInDb(false)
+    const usersBefore = await helper.usersInDb(false)
+    const loginUser = usersBefore[1]
+    const token = helper.generateToken(loginUser.id, loginUser.username)
 
     const newBlog = {
       author: 'Without title',
@@ -236,7 +253,11 @@ describe('when there are blogs already', () => {
       likes: 99,
     };
 
-    const response = await api.post('/api/blogs').send(newBlog).expect(400);
+    const response = await api
+      .post('/api/blogs')
+      .auth(token, {type: 'bearer'})
+      .send(newBlog)
+      .expect(400);
 
     const blogsAfter = await helper.blogsInDb(false);
 
@@ -252,6 +273,9 @@ describe('when there are blogs already', () => {
 
   test('without url fails with 400 status code', async (t) => {
     const blogsBefore = await helper.blogsInDb(false)
+    const usersBefore = await helper.usersInDb(false);
+    const loginUser = usersBefore[1]
+    const token = helper.generateToken(loginUser.id, loginUser.username)
 
     const newBlog = {
       title: 'Without url',
@@ -259,7 +283,11 @@ describe('when there are blogs already', () => {
       likes: 99,
     };
 
-    const response = await api.post('/api/blogs').send(newBlog).expect(400);
+    const response = await api
+      .post('/api/blogs')
+      .auth(token, {type: 'bearer'})
+      .send(newBlog)
+      .expect(400);
 
     const blogsAfter = await helper.blogsInDb(false);
 

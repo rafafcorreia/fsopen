@@ -1,6 +1,7 @@
 const Blog = require('../models/blog');
 const User = require('../models/user');
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 
 const initialBlogs = [
   {
@@ -75,6 +76,11 @@ const nonExistingId = async () => {
   return blog._id.toString();
 };
 
+const generateToken = (id, username, expiresIn = 5 * 60) => {
+  const user = { id, username }
+  return jwt.sign(user, process.env.SECRET, { expiresIn })
+}
+
 module.exports = {
   initialBlogs,
   blogsInDb,
@@ -82,5 +88,6 @@ module.exports = {
   createUsers,
   usersInDb,
   createBlogs,
-  nonExistingId
+  nonExistingId,
+  generateToken
 };
