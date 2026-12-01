@@ -65,6 +65,22 @@ blogsRouter.put('/:id', async (request, response) => {
 });
 
 blogsRouter.delete('/:id', async (request, response) => {
+  if (!request.token) {
+    return response.status(401).json( { error: 'Bearer token is required' } )
+  }
+
+  const decodedToken = jwt.verify(request.token, process.env.SECRET);
+
+  if (!decodedToken.id) {
+    return response.status(401).json( { error: 'invalid token' } )
+  }
+
+  const targetBlog = await Blog.findById(request.params.id)
+
+  if (!(decodedToken.id.toString() === targetBlog.user.toString())) {
+    return response.status(404).end();
+  }
+
   const deletedBlog = await Blog.findByIdAndDelete(request.params.id);
 
   if (!deletedBlog) {
