@@ -7,7 +7,7 @@ loginRouter.post('/', async (request, response) => {
   const { username, password } = request.body;
 
   if (typeof username !== 'string' || typeof password !== 'string') {
-    return response.status(401).json({error: 'username and password must be strings'})
+    return response.status(401).json({ error: 'username and password must be strings' })
   }
 
   if (!username.trim() || !password.trim()) {

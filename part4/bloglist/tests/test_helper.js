@@ -1,3 +1,4 @@
+const { default: mongoose } = require('mongoose');
 const Blog = require('../models/blog');
 const User = require('../models/user');
 const bcrypt = require('bcrypt');
@@ -70,14 +71,10 @@ const createBlogs = async (blogs) => {
 }
 
 const nonExistingId = async () => {
-  const blog = new Blog({ title: 'Lorem Ipsum Test', url: 'https://test-blog.info/' });
-  await blog.save();
-  await blog.deleteOne();
-  return blog._id.toString();
+  return new mongoose.Types.ObjectId()
 };
 
-const generateToken = (id, username, expiresIn = 5 * 60) => {
-  const user = { id, username }
+const generateToken = (user, expiresIn = 5 * 60) => {
   return jwt.sign(user, process.env.SECRET, { expiresIn })
 }
 

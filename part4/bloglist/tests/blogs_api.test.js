@@ -83,7 +83,7 @@ describe('when there are blogs already', () => {
     const blogsBefore = await helper.blogsInDb(false);
     const usersBefore = await helper.usersInDb(false);
     const loginUser = usersBefore[1]
-    const token = helper.generateToken(loginUser.id, loginUser.username)
+    const token = helper.generateToken({ id: loginUser.id, username: loginUser.username })
 
     const response = await api
       .post('/api/blogs')
@@ -127,6 +127,158 @@ describe('when there are blogs already', () => {
     })
   });
 
+  test('create a blog without token fails with code 401', async (t) => {
+    const newBlog = {
+      title: 'A valid blog',
+      author: 'John Doe',
+      url: 'https://test-valid-blog.info/',
+      likes: 99,
+    };
+
+    const blogsBefore = await helper.blogsInDb(false);
+
+    const response = await api
+      .post('/api/blogs')
+      .send(newBlog)
+      .expect(401)
+      .expect('Content-Type', /application\/json/);
+
+    const blogsAfter = await helper.blogsInDb(false);
+
+    await t.test('and only returns error message', () => {
+      assert.deepStrictEqual(response.body, { error: 'Bearer token is required' })
+    })
+
+    await t.test('and did not change blogs records', () => {
+      assert.deepStrictEqual(blogsAfter, blogsBefore);
+    })
+  });
+
+  test('create a blog with a non-bearer token fails with code 401', async (t) => {
+    const newBlog = {
+      title: 'A valid blog',
+      author: 'John Doe',
+      url: 'https://test-valid-blog.info/',
+      likes: 99,
+    };
+
+    const blogsBefore = await helper.blogsInDb(false);
+    const usersBefore = await helper.usersInDb(false);
+    const loginUser = usersBefore[1];
+    const token = helper.generateToken({ id: loginUser.id, username: loginUser.username })
+
+    const response = await api
+      .post('/api/blogs')
+      .auth(token)
+      .send(newBlog)
+      .expect(401)
+      .expect('Content-Type', /application\/json/);
+
+    const blogsAfter = await helper.blogsInDb(false);
+
+    await t.test('and only returns error message', () => {
+      assert.deepStrictEqual(response.body, { error: 'Bearer token is required' })
+    })
+
+    await t.test('and did not change blogs records', () => {
+      assert.deepStrictEqual(blogsAfter, blogsBefore);
+    })
+  });
+
+  test('create a blog with an invalid token fails with code 401', async (t) => {
+    const newBlog = {
+      title: 'A valid blog',
+      author: 'John Doe',
+      url: 'https://test-valid-blog.info/',
+      likes: 99,
+    };
+
+    const blogsBefore = await helper.blogsInDb(false);
+    const usersBefore = await helper.usersInDb(false);
+    const loginUser = usersBefore[1];
+    const token = helper.generateToken({ id: loginUser.id, username: loginUser.username })
+    const originalTokenLength = token.length;
+    const nonExistingToken = token.substring(0, token.length - 10).padEnd(originalTokenLength, 'z')
+
+    const response = await api
+      .post('/api/blogs')
+      .auth(nonExistingToken, { type: 'bearer' })
+      .send(newBlog)
+      .expect(401)
+      .expect('Content-Type', /application\/json/);
+
+    const blogsAfter = await helper.blogsInDb(false);
+
+    await t.test('and only returns error message', () => {
+      assert.deepStrictEqual(response.body, { error: 'invalid signature' })
+    })
+
+    await t.test('and did not change blogs records', () => {
+      assert.deepStrictEqual(blogsAfter, blogsBefore);
+    })
+  });
+
+  test('create a blog with a token without id fails with code 401', async (t) => {
+    const newBlog = {
+      title: 'A valid blog',
+      author: 'John Doe',
+      url: 'https://test-valid-blog.info/',
+      likes: 99,
+    };
+
+    const blogsBefore = await helper.blogsInDb(false);
+    const usersBefore = await helper.usersInDb(false);
+    const loginUser = usersBefore[1];
+    const token = helper.generateToken({ username: loginUser.username })
+
+    const response = await api
+      .post('/api/blogs')
+      .auth(token, { type: 'bearer' })
+      .send(newBlog)
+      .expect(401)
+      .expect('Content-Type', /application\/json/);
+
+    const blogsAfter = await helper.blogsInDb(false);
+
+    await t.test('and only returns error message', () => {
+      assert.deepStrictEqual(response.body, { error: 'token invalid' })
+    })
+
+    await t.test('and did not change blogs records', () => {
+      assert.deepStrictEqual(blogsAfter, blogsBefore);
+    })
+  });
+
+  test('create a blog with token associated with non-existing user fails with code 401', async (t) => {
+    const newBlog = {
+      title: 'A valid blog',
+      author: 'John Doe',
+      url: 'https://test-valid-blog.info/',
+      likes: 99,
+    };
+
+    const blogsBefore = await helper.blogsInDb(false);
+    const nonExistingUser = { id: await helper.nonExistingId(), username: 'nonexisting' }
+    const token = helper.generateToken(nonExistingUser)
+
+    const response = await api
+      .post('/api/blogs')
+      .auth(token, { type: 'bearer' })
+      .send(newBlog)
+      .expect(401)
+      .expect('Content-Type', /application\/json/);
+
+    const blogsAfter = await helper.blogsInDb(false);
+
+    await t.test('and only returns error message', () => {
+      assert.deepStrictEqual(response.body, { error: 'current session is invalid. Please login again before continuing' })
+    })
+
+    await t.test('and did not change blogs records', () => {
+      assert.deepStrictEqual(blogsAfter, blogsBefore);
+    })
+  });
+
   test('create blog without likes', async (t) => {
     const newBlog = {
       title: 'Blog without likes',
@@ -137,11 +289,11 @@ describe('when there are blogs already', () => {
     const blogsBefore = await helper.blogsInDb(false)
     const usersBefore = await helper.usersInDb(false)
     const loginUser = usersBefore[1]
-    const token = helper.generateToken(loginUser.id, loginUser.username)
+    const token = helper.generateToken({ id: loginUser.id, username: loginUser.username })
 
     const response = await api
       .post('/api/blogs')
-      .auth(token, {type: 'bearer'})
+      .auth(token, { type: 'bearer' })
       .send(newBlog)
       .expect(201)
       .expect('Content-Type', /application\/json/);
@@ -197,11 +349,11 @@ describe('when there are blogs already', () => {
     const blogsBefore = await helper.blogsInDb(false)
     const usersBefore = await helper.usersInDb(false)
     const loginUser = usersBefore[1]
-    const token = helper.generateToken(loginUser.id, loginUser.username)
+    const token = helper.generateToken({ id: loginUser.id, username: loginUser.username })
 
     const response = await api
       .post('/api/blogs')
-      .auth(token, {type: 'bearer'})
+      .auth(token, { type: 'bearer' })
       .send(newBlog)
       .expect(201)
       .expect('Content-Type', /application\/json/);
@@ -245,7 +397,7 @@ describe('when there are blogs already', () => {
     const blogsBefore = await helper.blogsInDb(false)
     const usersBefore = await helper.usersInDb(false)
     const loginUser = usersBefore[1]
-    const token = helper.generateToken(loginUser.id, loginUser.username)
+    const token = helper.generateToken({ id: loginUser.id, username: loginUser.username })
 
     const newBlog = {
       author: 'Without title',
@@ -255,7 +407,7 @@ describe('when there are blogs already', () => {
 
     const response = await api
       .post('/api/blogs')
-      .auth(token, {type: 'bearer'})
+      .auth(token, { type: 'bearer' })
       .send(newBlog)
       .expect(400);
 
@@ -275,7 +427,7 @@ describe('when there are blogs already', () => {
     const blogsBefore = await helper.blogsInDb(false)
     const usersBefore = await helper.usersInDb(false);
     const loginUser = usersBefore[1]
-    const token = helper.generateToken(loginUser.id, loginUser.username)
+    const token = helper.generateToken({ id: loginUser.id, username: loginUser.username })
 
     const newBlog = {
       title: 'Without url',
@@ -285,7 +437,7 @@ describe('when there are blogs already', () => {
 
     const response = await api
       .post('/api/blogs')
-      .auth(token, {type: 'bearer'})
+      .auth(token, { type: 'bearer' })
       .send(newBlog)
       .expect(400);
 
