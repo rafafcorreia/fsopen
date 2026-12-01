@@ -43,6 +43,13 @@ describe('when there are blogs already', () => {
         username: 'root'
       },
       {
+        title: 'Initial test title foo',
+        author: 'Doe John',
+        url: 'https://learn-cs.foo/',
+        likes: 101,
+        username: 'foo'
+      },
+      {
         title: 'Ipsum Lorem',
         author: 'Doe John',
         url: 'https://learn-cs.test/',
@@ -266,7 +273,7 @@ describe('when there are blogs already', () => {
     const blogsAfter = await helper.blogsInDb(false);
 
     await t.test('and only returns error message', () => {
-      assert.deepStrictEqual(response.body, { error: 'token invalid' })
+      assert.deepStrictEqual(response.body, { error: 'invalid token' })
     })
 
     await t.test('and did not change blogs records', () => {
@@ -526,11 +533,18 @@ describe('when there are blogs already', () => {
     });
   });
 
-  test('delete a blog with valid id succeeds with status code 204', async (t) => {
+  test('delete a blog with valid id and token succeeds with status code 204', async (t) => {
     const blogsBefore = await helper.blogsInDb(false);
-    const randomBlog = helper.getRandom(blogsBefore);
+    const usersBefore = await helper.usersInDb(false)
+    const userFoo = usersBefore.find(u => u.username === 'foo')
+    const blogFoo = blogsBefore.find(b => b.title === 'Initial test title foo')
+    const token = helper.generateToken({ id: userFoo.id, username: userFoo.username })
 
-    const response = await api.delete(`/api/blogs/${randomBlog.id}`).expect(204);
+    const response = await api
+      .delete(`/api/blogs/${blogFoo.id}`)
+      .auth(token, { type: 'bearer' })
+      .expect(204);
+
     const blogsAfter = await helper.blogsInDb(false);
 
     await t.test('and the blog length is decreased by 1 in db', () => {
@@ -538,7 +552,7 @@ describe('when there are blogs already', () => {
     });
 
     await t.test('and its not stored anymore', () => {
-      const removedBlog = blogsAfter.some((b) => b.id === randomBlog.id);
+      const removedBlog = blogsAfter.some((b) => b.id === blogFoo.id);
       assert.strictEqual(removedBlog, false);
     })
 
@@ -547,11 +561,109 @@ describe('when there are blogs already', () => {
     })
   });
 
-  test('delete a blog with a non-existing id fails with code 404', async (t) => {
+  test('delete a blog without token fails with code 401', async (t) => {
     const blogsBefore = await helper.blogsInDb(false);
-    const nonExistingId = await helper.nonExistingId();
+    const blogFoo = blogsBefore.find(b => b.title === 'Initial test title foo')
 
-    const response = await api.delete(`/api/blogs/${nonExistingId}`).expect(404);
+    const response = await api
+      .delete(`/api/blogs/${blogFoo.id}`)
+      .expect(401);
+
+    const blogsAfter = await helper.blogsInDb(false);
+
+    await t.test('and only returns the error message', () => {
+      assert.deepStrictEqual(response.body, { error: 'Bearer token is required' });
+    })
+
+    await t.test('and nothing is changed in db', () => {
+      assert.deepStrictEqual(blogsAfter, blogsBefore);
+    });
+  });
+
+  test('delete a blog with a non-bearer token fails with code 401', async (t) => {
+    const blogsBefore = await helper.blogsInDb(false);
+    const usersBefore = await helper.usersInDb(false)
+    const userFoo = usersBefore.find(u => u.username === 'foo')
+    const blogFoo = blogsBefore.find(b => b.title === 'Initial test title foo')
+    const token = helper.generateToken({ id: userFoo.id, username: userFoo.username })
+
+    const response = await api
+      .delete(`/api/blogs/${blogFoo.id}`)
+      .auth(token)
+      .expect(401);
+
+    const blogsAfter = await helper.blogsInDb(false);
+
+    await t.test('and only returns the error message', () => {
+      assert.deepStrictEqual(response.body, { error: 'Bearer token is required' });
+    })
+
+    await t.test('and nothing is changed in db', () => {
+      assert.deepStrictEqual(blogsAfter, blogsBefore);
+    });
+  });
+
+  test('delete a blog with invalid token fails with code 401', async (t) => {
+    const blogsBefore = await helper.blogsInDb(false);
+    const usersBefore = await helper.usersInDb(false);
+    const userFoo = usersBefore.find(u => u.username === 'foo')
+    const blogFoo = blogsBefore.find(b => b.title === 'Initial test title foo')
+    const token = helper.generateToken({ id: userFoo.id, username: userFoo.username })
+    const originalTokenLength = token.length;
+    const nonExistingToken = token.substring(0, token.length - 10).padEnd(originalTokenLength, 'z')
+
+    const response = await api
+      .delete(`/api/blogs/${blogFoo.id}`)
+      .auth(nonExistingToken, { type: 'bearer' })
+      .expect(401);
+
+    const blogsAfter = await helper.blogsInDb(false);
+
+    await t.test('and only returns the error message', () => {
+      assert.deepStrictEqual(response.body, { error: 'invalid signature' });
+    })
+
+    await t.test('and nothing is changed in db', () => {
+      assert.deepStrictEqual(blogsAfter, blogsBefore);
+    });
+  });
+
+  test('delete a blog with a token without id fails with code 401', async (t) => {
+    const blogsBefore = await helper.blogsInDb(false);
+    const usersBefore = await helper.usersInDb(false);
+    const userFoo = usersBefore.find(u => u.username === 'foo')
+    const blogFoo = blogsBefore.find(b => b.title === 'Initial test title foo')
+    const token = helper.generateToken({ username: userFoo.username })
+
+    const response = await api
+      .delete(`/api/blogs/${blogFoo.id}`)
+      .auth(token, { type: 'bearer' })
+      .expect(401);
+
+    const blogsAfter = await helper.blogsInDb(false);
+
+    await t.test('and only returns the error message', () => {
+      assert.deepStrictEqual(response.body, { error: 'invalid token' });
+    })
+
+    await t.test('and nothing is changed in db', () => {
+      assert.deepStrictEqual(blogsAfter, blogsBefore);
+    });
+  });
+
+  test('delete a blog using a token that did not matches respective user fails with code 404', async (t) => {
+    const blogsBefore = await helper.blogsInDb(false);
+    const usersBefore = await helper.usersInDb(false);
+    const userRoot = usersBefore.find(u => u.username === 'root');
+    const userFoo = usersBefore.find(u => u.username === 'foo');
+    const blogFoo = blogsBefore.find(b => b.user === userFoo.id)
+    const tokenRoot = helper.generateToken({ id: userRoot.id, username: userRoot.username })
+
+    const response = await api
+      .delete(`/api/blogs/${blogFoo.id}`)
+      .auth(tokenRoot, { type: 'bearer' })
+      .expect(404);
+
     const blogsAfter = await helper.blogsInDb(false);
 
     await t.test('and returns nothing', () => {
