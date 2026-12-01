@@ -72,58 +72,83 @@ describe('when there are blogs already', () => {
     });
   })
 
-  test('create a blog with valid request succeeds with code 201', async (t) => {
-    const newBlog = {
-      title: 'A valid blog',
+  test('create two blogs with different users succeeds with code 201', async (t) => {
+    const newBlogFoo = {
+      title: 'A valid blog foo',
       author: 'John Doe',
-      url: 'https://test-valid-blog.info/',
+      url: 'https://test-valid-blog.foo/',
       likes: 99,
     };
 
+    const newBlogBar = {
+      title: 'A valid blog bar',
+      author: 'John Doe',
+      url: 'https://test-valid-blog.bar/',
+      likes: 88,
+    }
+
     const blogsBefore = await helper.blogsInDb(false);
     const usersBefore = await helper.usersInDb(false);
-    const loginUser = usersBefore[1]
-    const token = helper.generateToken({ id: loginUser.id, username: loginUser.username })
+    const userFoo = usersBefore.find(u => u.username === 'foo')
+    const userBar = usersBefore.find(u => u.username === 'bar')
+    const tokenFoo = helper.generateToken({ id: userFoo.id, username: userFoo.username })
+    const tokenBar = helper.generateToken({ id: userBar.id, username: userBar.username })
 
-    const response = await api
+    const responseFoo = await api
       .post('/api/blogs')
-      .auth(token, { type: 'bearer' })
-      .send(newBlog)
+      .auth(tokenFoo, { type: 'bearer' })
+      .send(newBlogFoo)
+      .expect(201)
+      .expect('Content-Type', /application\/json/);
+
+    const responseBar = await api
+      .post('/api/blogs')
+      .auth(tokenBar, { type: 'bearer' })
+      .send(newBlogBar)
       .expect(201)
       .expect('Content-Type', /application\/json/);
 
     const blogsAfter = await helper.blogsInDb(false);
-    const savedBlog = blogsAfter.find((b) => b.title === newBlog.title);
+    const savedBlogFoo = blogsAfter.find((b) => b.title === newBlogFoo.title);
+    const savedBlogBar = blogsAfter.find((b) => b.title === newBlogBar.title);
 
-    await t.test('increases blogs length by 1', () => {
+    await t.test('increases blogs length by 2', () => {
       assert.strictEqual(
         blogsAfter.length,
-        blogsBefore.length + 1
+        blogsBefore.length + 2
       );
     })
 
     await t.test('is stored with data sent', () => {
-      assert.partialDeepStrictEqual(savedBlog, newBlog);
+      assert.partialDeepStrictEqual(savedBlogFoo, newBlogFoo);
     });
 
     await t.test('is stored with reference to token\'s user id and its not populated', () => {
-      const expectedUserId = loginUser.id
-      assert.deepStrictEqual(savedBlog.user, expectedUserId)
+      const expectedUserId = userFoo.id
+      assert.deepStrictEqual(savedBlogFoo.user, expectedUserId)
     })
 
     await t.test('returns the new blog with data sent', () => {
-      assert.partialDeepStrictEqual(response.body, newBlog)
+      assert.partialDeepStrictEqual(responseFoo.body, newBlogFoo)
     })
 
     await t.test('returns new blog with reference to token\'s user id', () => {
-      const expectedUserId = loginUser.id
-      assert.strictEqual(response.body.user, expectedUserId)
+      const expectedUserId = userFoo.id
+      assert.strictEqual(responseFoo.body.user, expectedUserId)
     })
 
     await t.test('returns only the expected properties', () => {
       const expectedKeys = ['author', 'id', 'likes', 'title', 'url', 'user']
-      const actualKeys = Object.keys(response.body).sort()
+      const actualKeys = Object.keys(responseFoo.body).sort()
       assert.deepStrictEqual(actualKeys, expectedKeys)
+    })
+
+    await t.test('and the second blog with a different user returns the correct user', () => {
+      assert.strictEqual(responseBar.body.user, userBar.id)
+    })
+
+    await t.test('and the second blog with a different user persists the correct user', () => {
+      assert.strictEqual(savedBlogBar.user, userBar.id)
     })
   });
 
