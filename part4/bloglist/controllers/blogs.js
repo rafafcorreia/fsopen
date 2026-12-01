@@ -77,6 +77,10 @@ blogsRouter.delete('/:id', async (request, response) => {
 
   const targetBlog = await Blog.findById(request.params.id)
 
+  if (!(targetBlog && targetBlog.user)) {
+    return response.status(404).end();
+  }
+
   if (!(decodedToken.id.toString() === targetBlog.user.toString())) {
     return response.status(404).end();
   }

@@ -290,7 +290,7 @@ describe('when there are blogs already', () => {
     };
 
     const blogsBefore = await helper.blogsInDb(false);
-    const nonExistingUser = { id: await helper.nonExistingId(), username: 'nonexisting' }
+    const nonExistingUser = { id: helper.nonExistingId(), username: 'nonexisting' }
     const token = helper.generateToken(nonExistingUser)
 
     const response = await api
@@ -515,7 +515,7 @@ describe('when there are blogs already', () => {
     const blogsBefore = await helper.blogsInDb(false);
     const randomBlog = helper.getRandom(blogsBefore);
     const changedBlog = { ...randomBlog, likes: randomBlog.likes + 1 };
-    const nonExistingId = await helper.nonExistingId();
+    const nonExistingId = helper.nonExistingId();
 
     const response = await api
       .put(`/api/blogs/${nonExistingId}`)
@@ -661,6 +661,29 @@ describe('when there are blogs already', () => {
 
     const response = await api
       .delete(`/api/blogs/${blogFoo.id}`)
+      .auth(tokenRoot, { type: 'bearer' })
+      .expect(404);
+
+    const blogsAfter = await helper.blogsInDb(false);
+
+    await t.test('and returns nothing', () => {
+      assert.deepStrictEqual(response.body, {});
+    })
+
+    await t.test('and nothing is changed in db', () => {
+      assert.deepStrictEqual(blogsAfter, blogsBefore);
+    });
+  });
+
+  test('delete a non-existing blog fails with code 404', async (t) => {
+    const blogsBefore = await helper.blogsInDb(false);
+    const usersBefore = await helper.usersInDb(false);
+    const userRoot = usersBefore.find(u => u.username === 'root');
+    const tokenRoot = helper.generateToken({ id: userRoot.id, username: userRoot.username })
+    const nonExistingBlogId = helper.nonExistingId()
+
+    const response = await api
+      .delete(`/api/blogs/${nonExistingBlogId}`)
       .auth(tokenRoot, { type: 'bearer' })
       .expect(404);
 

@@ -70,7 +70,7 @@ const createBlogs = async (blogs) => {
   }
 }
 
-const nonExistingId = async () => {
+const nonExistingId = () => {
   return new mongoose.Types.ObjectId()
 };
 
