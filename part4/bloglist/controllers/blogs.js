@@ -10,14 +10,12 @@ blogsRouter.get('/', async (request, response) => {
 
 blogsRouter.post('/', async (request, response) => {
   const { title, url, author, likes } = request.body;
-  const token = request.header('Authorization')
-  const cleanedToken = token && token.startsWith('Bearer ') ? token.replace('Bearer ', '') : null;
 
-  if (!cleanedToken) {
+  if (!request.token) {
     return response.status(401).json({ error: 'Bearer token is required' })
   }
 
-  const decodedToken = jwt.verify(cleanedToken, process.env.SECRET)
+  const decodedToken = jwt.verify(request.token, process.env.SECRET)
 
   if (!decodedToken.id) {
     return response.status(401).json({ error: 'token invalid' })

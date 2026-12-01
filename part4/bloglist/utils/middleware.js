@@ -19,4 +19,12 @@ const errorHandler = (error, request, response, next) => {
   next(error);
 };
 
-module.exports = { errorHandler };
+const tokenExtractor = (request, response, next) => {
+  const token = request.header('Authorization')
+  if (token && token.startsWith('Bearer ')) {
+    request.token = token.replace('Bearer ', '');
+  }
+  next()
+}
+
+module.exports = { errorHandler, tokenExtractor };
