@@ -4,10 +4,10 @@ import notesService from './services/notes';
 import Notification from './components/Notification';
 import Footer from './components/Footer';
 import LoginForm from './components/LoginForm';
+import NoteForm from './components/NoteForm';
 
 const App = () => {
   const [notes, setNotes] = useState([]);
-  const [newNote, setNewNote] = useState('a new note...');
   const [showAll, setShowAll] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
   const [user, setUser] = useState(null);
@@ -19,20 +19,6 @@ const App = () => {
   }, []);
 
   console.log('render', notes.length, 'notes');
-
-  const addNote = (event) => {
-    event.preventDefault();
-    const noteObject = { content: newNote, important: Math.random() < 0.5 };
-
-    notesService.create(noteObject).then((newNote) => {
-      setNotes(notes.concat(newNote));
-      setNewNote('');
-    });
-  };
-
-  const handleNoteChange = (event) => {
-    setNewNote(event.target.value);
-  };
 
   const handleToogleImportance = (id) => {
     const note = notes.find((n) => n.id === id);
@@ -59,15 +45,6 @@ const App = () => {
 
   const notesToShow = showAll ? notes : notes.filter((note) => note.important);
 
-  const noteForm = () => {
-    return (
-      <form onSubmit={addNote}>
-        <input value={newNote} onChange={handleNoteChange} />
-        <button type="submit">Save</button>
-      </form>
-    );
-  };
-
   return (
     <div>
       <h1>Notes</h1>
@@ -77,7 +54,7 @@ const App = () => {
       {user && (
         <>
           <p>{user.name} logged in</p>
-          {noteForm()}
+          <NoteForm />
         </>
       )}
 
