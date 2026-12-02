@@ -45,16 +45,22 @@ const App = () => {
 
   const notesToShow = showAll ? notes : notes.filter((note) => note.important);
 
+  const onCreateNote = (newNote) => {
+    setNotes((currentNotes) => currentNotes.concat(newNote));
+  };
+
   return (
     <div>
       <h1>Notes</h1>
       <Notification message={errorMessage} />
 
-      {!user && <LoginForm setUser={setUser} />}
+      {!user && (
+        <LoginForm setUser={setUser} setErrorMessage={setErrorMessage} />
+      )}
       {user && (
         <>
           <p>{user.name} logged in</p>
-          <NoteForm />
+          <NoteForm onCreateNote={onCreateNote} />
         </>
       )}
 

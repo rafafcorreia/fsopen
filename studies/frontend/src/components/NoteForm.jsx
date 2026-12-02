@@ -1,7 +1,7 @@
 import notesService from '../services/notes';
 import { useState } from 'react';
 
-const NoteForm = () => {
+const NoteForm = ({ onCreateNote }) => {
   const [newNote, setNewNote] = useState('a new note...');
 
   const handleNoteChange = (event) => {
@@ -13,7 +13,7 @@ const NoteForm = () => {
     const noteObject = { content: newNote, important: Math.random() < 0.5 };
 
     notesService.create(noteObject).then((newNote) => {
-      setNotes(notes.concat(newNote));
+      onCreateNote(newNote);
       setNewNote('');
     });
   };
