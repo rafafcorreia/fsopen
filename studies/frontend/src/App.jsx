@@ -18,6 +18,15 @@ const App = () => {
     });
   }, []);
 
+  useEffect(() => {
+    const loggedUserJSON = window.localStorage.getItem('loggedNoteAppUser');
+    if (loggedUserJSON) {
+      const user = JSON.parse(loggedUserJSON);
+      setUser(user);
+      notesService.setToken(user.token);
+    }
+  }, []);
+
   console.log('render', notes.length, 'notes');
 
   const handleToogleImportance = (id) => {
@@ -49,6 +58,12 @@ const App = () => {
     setNotes((currentNotes) => currentNotes.concat(newNote));
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem('loggedNoteAppUser');
+    notesService.setToken(null);
+    setUser(null);
+  };
+
   return (
     <div>
       <h1>Notes</h1>
@@ -60,6 +75,7 @@ const App = () => {
       {user && (
         <>
           <p>{user.name} logged in</p>
+          <button onClick={handleLogout}>logout</button>
           <NoteForm onCreateNote={onCreateNote} />
         </>
       )}
