@@ -13,11 +13,29 @@ const App = () => {
     blogService.getAll().then((blogs) => setBlogs(blogs));
   }, []);
 
+  useEffect(() => {
+    const loggedInUser = window.localStorage.getItem('loggedInBloglistUser');
+    if (loggedInUser) {
+      setUser(JSON.parse(loggedInUser));
+    }
+  }, []);
+
   const onSubmitLogin = async (event) => {
     event.preventDefault();
     const credentials = { username, password };
     const response = await loginService.login(credentials);
+    window.localStorage.setItem(
+      'loggedInBloglistUser',
+      JSON.stringify(response),
+    );
+    setUsername('');
+    setPassword('');
     setUser(response);
+  };
+
+  const onSubmitLogout = () => {
+    window.localStorage.removeItem('loggedInBloglistUser');
+    setUser(null);
   };
 
   const loginForm = () => {
@@ -58,6 +76,7 @@ const App = () => {
         <div>
           <h2>blogs</h2>
           <p>{user.name} logged in</p>
+          <button onClick={onSubmitLogout}>logout</button>
           {blogs.map((blog) => (
             <Blog key={blog.id} blog={blog} />
           ))}
