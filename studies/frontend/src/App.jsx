@@ -11,6 +11,7 @@ const App = () => {
   const [showAll, setShowAll] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
   const [user, setUser] = useState(null);
+  const [loginVisible, setLoginVisible] = useState(false);
 
   useEffect(() => {
     notesService.getAll().then((initialNotes) => {
@@ -64,13 +65,24 @@ const App = () => {
     setUser(null);
   };
 
+  const hideWhenLoginVisible = { display: loginVisible ? 'none' : '' };
+  const showWhenLoginVisible = { display: loginVisible ? '' : 'none' };
+
   return (
     <div>
       <h1>Notes</h1>
       <Notification message={errorMessage} />
 
       {!user && (
-        <LoginForm setUser={setUser} setErrorMessage={setErrorMessage} />
+        <>
+          <div style={hideWhenLoginVisible}>
+            <button onClick={() => setLoginVisible(true)}>log in</button>
+          </div>
+          <div style={showWhenLoginVisible}>
+            <LoginForm setUser={setUser} setErrorMessage={setErrorMessage} />
+            <button onClick={() => setLoginVisible(false)}>cancel</button>
+          </div>
+        </>
       )}
       {user && (
         <>
