@@ -5,13 +5,13 @@ import Notification from './components/Notification';
 import Footer from './components/Footer';
 import LoginForm from './components/LoginForm';
 import NoteForm from './components/NoteForm';
+import Tooglable from './components/Tooglable';
 
 const App = () => {
   const [notes, setNotes] = useState([]);
   const [showAll, setShowAll] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
   const [user, setUser] = useState(null);
-  const [loginVisible, setLoginVisible] = useState(false);
 
   useEffect(() => {
     notesService.getAll().then((initialNotes) => {
@@ -65,30 +65,23 @@ const App = () => {
     setUser(null);
   };
 
-  const hideWhenLoginVisible = { display: loginVisible ? 'none' : '' };
-  const showWhenLoginVisible = { display: loginVisible ? '' : 'none' };
-
   return (
     <div>
       <h1>Notes</h1>
       <Notification message={errorMessage} />
 
       {!user && (
-        <>
-          <div style={hideWhenLoginVisible}>
-            <button onClick={() => setLoginVisible(true)}>log in</button>
-          </div>
-          <div style={showWhenLoginVisible}>
-            <LoginForm setUser={setUser} setErrorMessage={setErrorMessage} />
-            <button onClick={() => setLoginVisible(false)}>cancel</button>
-          </div>
-        </>
+        <Tooglable buttonLabel="log in">
+          <LoginForm setUser={setUser} setErrorMessage={setErrorMessage} />
+        </Tooglable>
       )}
       {user && (
         <>
           <p>{user.name} logged in</p>
           <button onClick={handleLogout}>logout</button>
-          <NoteForm onCreateNote={onCreateNote} />
+          <Tooglable buttonLabel="new note">
+            <NoteForm onCreateNote={onCreateNote} />
+          </Tooglable>
         </>
       )}
 
