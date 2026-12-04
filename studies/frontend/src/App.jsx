@@ -55,8 +55,10 @@ const App = () => {
 
   const notesToShow = showAll ? notes : notes.filter((note) => note.important);
 
-  const onCreateNote = (newNote) => {
-    setNotes((currentNotes) => currentNotes.concat(newNote));
+  const addNote = (newNote) => {
+    return notesService.create(newNote).then((savedNote) => {
+      setNotes((currentNotes) => currentNotes.concat(savedNote));
+    });
   };
 
   const handleLogout = () => {
@@ -80,7 +82,7 @@ const App = () => {
           <p>{user.name} logged in</p>
           <button onClick={handleLogout}>logout</button>
           <Tooglable buttonLabel="new note">
-            <NoteForm onCreateNote={onCreateNote} />
+            <NoteForm addNote={addNote} />
           </Tooglable>
         </>
       )}

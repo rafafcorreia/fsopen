@@ -1,28 +1,27 @@
-import notesService from '../services/notes';
 import { useState } from 'react';
 
-const NoteForm = ({ onCreateNote }) => {
-  const [newNote, setNewNote] = useState('a new note...');
+const NoteForm = ({ addNote }) => {
+  const [newNote, setNewNote] = useState('');
 
   const handleNoteChange = (event) => {
     setNewNote(event.target.value);
   };
 
-  const addNote = (event) => {
+  const handleNewNoteSubmit = (event) => {
     event.preventDefault();
-    const noteObject = { content: newNote, important: Math.random() < 0.5 };
-
-    notesService.create(noteObject).then((newNote) => {
-      onCreateNote(newNote);
+    addNote({ content: newNote, important: true }).then(() => {
       setNewNote('');
     });
   };
 
   return (
-    <form onSubmit={addNote}>
-      <input value={newNote} onChange={handleNoteChange} />
-      <button type="submit">Save</button>
-    </form>
+    <>
+      <h2>Create a new note</h2>
+      <form onSubmit={handleNewNoteSubmit}>
+        <input value={newNote} onChange={handleNoteChange} />
+        <button type="submit">Save</button>
+      </form>
+    </>
   );
 };
 
