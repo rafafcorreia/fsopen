@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Blog from './components/Blog';
 import blogService from './services/blogs';
 import loginService from './services/login';
+import Togglable from './components/Togglable';
 
 let notificationTimer = null;
 
@@ -14,6 +15,8 @@ const App = () => {
   const [author, setAuthor] = useState('');
   const [url, setUrl] = useState('');
   const [notification, setNotification] = useState(null);
+
+  const togglableRef = useRef();
 
   useEffect(() => {
     blogService.getAll().then((blogs) => setBlogs(blogs));
@@ -120,6 +123,7 @@ const App = () => {
         message: 'Blog created successfully!',
         success: true,
       });
+      togglableRef.current.hide();
     } catch (error) {
       if (error.status === 400) {
         setUpNotification({
@@ -138,7 +142,7 @@ const App = () => {
         setUser(null);
         return;
       }
-
+      console.log(error);
       setUpNotification({
         message: 'Something gone wrong. Please try again in a few moments',
         success: false,
@@ -239,7 +243,9 @@ const App = () => {
             {user.name} logged in
             <button onClick={onSubmitLogout}>logout</button>
           </p>
-          {newBlogForm()}
+          <Togglable btnLabel="create new blog" ref={togglableRef}>
+            {newBlogForm()}
+          </Togglable>
           {blogs.map((blog) => (
             <Blog key={blog.id} blog={blog} />
           ))}
