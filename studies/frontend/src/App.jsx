@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import Note from './components/Note';
 import notesService from './services/notes';
 import Notification from './components/Notification';
@@ -12,6 +12,8 @@ const App = () => {
   const [showAll, setShowAll] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
   const [user, setUser] = useState(null);
+
+  const noteFormRef = useRef();
 
   useEffect(() => {
     notesService.getAll().then((initialNotes) => {
@@ -56,6 +58,7 @@ const App = () => {
   const notesToShow = showAll ? notes : notes.filter((note) => note.important);
 
   const addNote = (newNote) => {
+    noteFormRef.current.toogleVisibility();
     return notesService.create(newNote).then((savedNote) => {
       setNotes((currentNotes) => currentNotes.concat(savedNote));
     });
@@ -81,7 +84,7 @@ const App = () => {
         <>
           <p>{user.name} logged in</p>
           <button onClick={handleLogout}>logout</button>
-          <Tooglable buttonLabel="new note">
+          <Tooglable buttonLabel="new note" ref={noteFormRef}>
             <NoteForm addNote={addNote} />
           </Tooglable>
         </>
