@@ -3,6 +3,7 @@ import Blog from './components/Blog';
 import blogService from './services/blogs';
 import loginService from './services/login';
 import Togglable from './components/Togglable';
+import BlogForm from './components/BlogForm';
 
 let notificationTimer = null;
 
@@ -11,9 +12,6 @@ const App = () => {
   const [user, setUser] = useState(null);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [title, setTitle] = useState('');
-  const [author, setAuthor] = useState('');
-  const [url, setUrl] = useState('');
   const [notification, setNotification] = useState(null);
 
   const togglableRef = useRef();
@@ -105,32 +103,23 @@ const App = () => {
     );
   };
 
-  const onSubmitNewBlog = async (event) => {
-    event.preventDefault();
-    const newBlog = {
-      title,
-      author,
-      url,
-    };
-
+  const createBlog = async (newBlog) => {
     try {
       const savedBlog = await blogService.create(newBlog);
-      setTitle('');
-      setAuthor('');
-      setUrl('');
       setBlogs((current) => current.concat(savedBlog));
       setUpNotification({
         message: 'Blog created successfully!',
         success: true,
       });
       togglableRef.current.hide();
+      return true;
     } catch (error) {
       if (error.status === 400) {
         setUpNotification({
           message: 'Title and URL are required',
           success: false,
         });
-        return;
+        return false;
       }
       if (error.status === 401) {
         setUpNotification({
@@ -140,55 +129,15 @@ const App = () => {
         window.localStorage.removeItem('loggedInBloglistUser');
         blogService.setToken(null);
         setUser(null);
-        return;
+        return false;
       }
       console.log(error);
       setUpNotification({
         message: 'Something gone wrong. Please try again in a few moments',
         success: false,
       });
+      return false;
     }
-  };
-
-  const newBlogForm = () => {
-    return (
-      <>
-        <h2>create new</h2>
-        <form onSubmit={onSubmitNewBlog}>
-          <div>
-            <label>
-              title:
-              <input
-                type="text"
-                value={title}
-                onChange={({ target }) => setTitle(target.value)}
-              />
-            </label>
-          </div>
-          <div>
-            <label>
-              author:
-              <input
-                type="text"
-                value={author}
-                onChange={({ target }) => setAuthor(target.value)}
-              />
-            </label>
-          </div>
-          <div>
-            <label>
-              url:
-              <input
-                type="text"
-                value={url}
-                onChange={({ target }) => setUrl(target.value)}
-              />
-            </label>
-          </div>
-          <button type="submit">create</button>
-        </form>
-      </>
-    );
   };
 
   const showNotification = () => {
@@ -244,7 +193,7 @@ const App = () => {
             <button onClick={onSubmitLogout}>logout</button>
           </p>
           <Togglable btnLabel="create new blog" ref={togglableRef}>
-            {newBlogForm()}
+            <BlogForm createBlog={createBlog} />
           </Togglable>
           {blogs.map((blog) => (
             <Blog key={blog.id} blog={blog} />
