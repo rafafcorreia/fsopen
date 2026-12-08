@@ -1,12 +1,18 @@
 import { useState } from 'react';
 
-const Blog = ({ blog }) => {
+const Blog = ({ blog, updateBlog }) => {
   const [visible, setVisible] = useState(false);
+  console.log(blog);
 
   const style = {
     padding: '10px',
     border: '2px solid black',
     margin: '10px 5px',
+  };
+
+  const handleLike = (blog) => {
+    const changedBlog = { ...blog, likes: blog.likes + 1 };
+    updateBlog(changedBlog);
   };
 
   return (
@@ -19,7 +25,8 @@ const Blog = ({ blog }) => {
           </p>
           <p>{blog.url}</p>
           <p>
-            Likes: {blog.likes} <button>like</button>
+            Likes: {blog.likes}{' '}
+            <button onClick={() => handleLike(blog)}>like</button>
           </p>
           <p>{blog.user.name}</p>
         </>

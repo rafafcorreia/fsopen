@@ -140,6 +140,25 @@ const App = () => {
     }
   };
 
+  const updateBlog = async (changedBlog) => {
+    try {
+      const updatedBlog = await blogService.update(changedBlog);
+      setBlogs((current) =>
+        current.map((blog) =>
+          blog.id === updatedBlog.id
+            ? { ...updatedBlog, user: blog.user }
+            : blog,
+        ),
+      );
+    } catch (error) {
+      console.log(error);
+      setUpNotification({
+        message: 'Something gone wrong. Please try again in a few moments',
+        success: false,
+      });
+    }
+  };
+
   const showNotification = () => {
     const { message, success } = notification;
     let style;
@@ -196,7 +215,7 @@ const App = () => {
             <BlogForm createBlog={createBlog} />
           </Togglable>
           {blogs.map((blog) => (
-            <Blog key={blog.id} blog={blog} />
+            <Blog key={blog.id} blog={blog} updateBlog={updateBlog} />
           ))}
         </div>
       )}

@@ -37,7 +37,7 @@ blogsRouter.post('/', middleware.userExtractor, async (request, response) => {
 });
 
 blogsRouter.put('/:id', async (request, response) => {
-  const { title, author, url, likes } = request.body;
+  const { title, author, url, likes, user } = request.body;
 
   const currentBlog = await Blog.findById(request.params.id);
 
@@ -49,6 +49,7 @@ blogsRouter.put('/:id', async (request, response) => {
   currentBlog.author = author ?? currentBlog.author;
   currentBlog.url = url ?? currentBlog.url;
   currentBlog.likes = likes ?? currentBlog.likes;
+  currentBlog.user = user ?? currentBlog.user;
 
   const updatedBlog = await currentBlog.save();
   response.status(200).json(updatedBlog);
