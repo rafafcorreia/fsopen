@@ -3,7 +3,11 @@ const Blog = require('../models/blog');
 const middleware = require('../utils/middleware');
 
 blogsRouter.get('/', async (request, response) => {
-  const blogs = await Blog.find({}).populate('user', { username: 1, name: 1, id: 1 });
+  const blogs = await Blog.find({}).populate('user', {
+    username: 1,
+    name: 1,
+    id: 1,
+  });
   response.json(blogs);
 });
 
@@ -20,12 +24,15 @@ blogsRouter.post('/', middleware.userExtractor, async (request, response) => {
     author,
     url,
     likes,
-    user: user.id
+    user: user.id,
   });
 
   const savedBlog = await blog.save();
   user.blogs = user.blogs.concat(savedBlog.id);
-  await user.save()
+  await user.save();
+
+  await savedBlog.populate('user', 'username name');
+
   response.status(201).json(savedBlog);
 });
 
@@ -47,28 +54,32 @@ blogsRouter.put('/:id', async (request, response) => {
   response.status(200).json(updatedBlog);
 });
 
-blogsRouter.delete('/:id', middleware.userExtractor, async (request, response) => {
-  const user = request.user
-  const targetBlog = await Blog.findById(request.params.id)
+blogsRouter.delete(
+  '/:id',
+  middleware.userExtractor,
+  async (request, response) => {
+    const user = request.user;
+    const targetBlog = await Blog.findById(request.params.id);
 
-  if (!(targetBlog && targetBlog.user)) {
-    return response.status(404).end();
-  }
+    if (!(targetBlog && targetBlog.user)) {
+      return response.status(404).end();
+    }
 
-  if (!(user.id.toString() === targetBlog.user.toString())) {
-    return response.status(404).end();
-  }
+    if (!(user.id.toString() === targetBlog.user.toString())) {
+      return response.status(404).end();
+    }
 
-  const deletedBlog = await Blog.findByIdAndDelete(request.params.id);
+    const deletedBlog = await Blog.findByIdAndDelete(request.params.id);
 
-  if (!deletedBlog) {
-    return response.status(404).end();
-  }
+    if (!deletedBlog) {
+      return response.status(404).end();
+    }
 
-  user.blogs = user.blogs.filter(b => b.toString() !== deletedBlog.id)
-  await user.save()
+    user.blogs = user.blogs.filter((b) => b.toString() !== deletedBlog.id);
+    await user.save();
 
-  response.status(204).end();
-});
+    response.status(204).end();
+  },
+);
 
 module.exports = blogsRouter;
