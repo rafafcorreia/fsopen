@@ -12,42 +12,50 @@ const errorHandler = (error, request, response, next) => {
     return response.status(400).json({ error: 'username is already in use' });
   }
   if (error.name === 'ValidationError') {
-    return response.status(400).json({ error: error.message })
+    return response.status(400).json({ error: error.message });
   }
   if (error.name === 'JsonWebTokenError') {
-    return response.status(401).json({ error: error.message })
+    return response.status(401).json({ error: error.message });
+  }
+  if (error.name === 'TokenExpiredError') {
+    return response.status(401).json({ error: error.message });
   }
 
   next(error);
 };
 
 const tokenExtractor = (request, response, next) => {
-  const token = request.header('Authorization')
+  const token = request.header('Authorization');
   if (token && token.startsWith('Bearer ')) {
     request.token = token.replace('Bearer ', '');
   }
-  next()
-}
+  next();
+};
 
 const userExtractor = async (request, response, next) => {
   if (!request.token) {
-    return response.status(401).json({ error: 'Bearer token is required' })
+    return response.status(401).json({ error: 'Bearer token is required' });
   }
 
-  const decodedToken = jwt.verify(request.token, process.env.SECRET)
+  const decodedToken = jwt.verify(request.token, process.env.SECRET);
 
   if (!decodedToken.id) {
-    return response.status(401).json({ error: 'invalid token' })
+    return response.status(401).json({ error: 'invalid token' });
   }
 
   const user = await User.findById(decodedToken.id);
 
   if (!user) {
-    return response.status(401).json({ error: 'current session is invalid. Please login again before continuing' })
+    return response
+      .status(401)
+      .json({
+        error:
+          'current session is invalid. Please login again before continuing',
+      });
   }
 
   request.user = user;
-  next()
-}
+  next();
+};
 
 module.exports = { errorHandler, tokenExtractor, userExtractor };
