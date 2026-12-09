@@ -16,6 +16,10 @@ const App = () => {
 
   const togglableRef = useRef();
 
+  const sortedBlogsDesc = blogs.toSorted((a, b) => 
+    b.likes - a.likes
+  )
+
   useEffect(() => {
     blogService.getAll().then((blogs) => setBlogs(blogs));
   }, []);
@@ -214,7 +218,7 @@ const App = () => {
           <Togglable btnLabel="create new blog" ref={togglableRef}>
             <BlogForm createBlog={createBlog} />
           </Togglable>
-          {blogs.map((blog) => (
+          {sortedBlogsDesc.map((blog) => (
             <Blog key={blog.id} blog={blog} updateBlog={updateBlog} />
           ))}
         </div>
