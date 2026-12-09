@@ -2,7 +2,6 @@ import { useState } from 'react';
 
 const Blog = ({ blog, updateBlog }) => {
   const [visible, setVisible] = useState(false);
-  console.log(blog);
 
   const style = {
     padding: '10px',
@@ -11,7 +10,7 @@ const Blog = ({ blog, updateBlog }) => {
   };
 
   const handleLike = (blog) => {
-    const changedBlog = { ...blog, likes: blog.likes + 1 };
+    const changedBlog = { ...blog, user: blog.user.id, likes: blog.likes + 1 };
     updateBlog(changedBlog);
   };
 
