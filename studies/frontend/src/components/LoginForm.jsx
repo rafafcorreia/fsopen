@@ -1,5 +1,4 @@
 import loginService from '../services/login';
-import noteService from '../services/notes';
 import { useState } from 'react';
 
 const LoginForm = ({ setUser, setErrorMessage }) => {
@@ -12,7 +11,6 @@ const LoginForm = ({ setUser, setErrorMessage }) => {
     try {
       const user = await loginService.login({ username, password });
       window.localStorage.setItem('loggedNoteAppUser', JSON.stringify(user));
-      noteService.setToken(user.token);
       setUser(user);
       setUsername('');
       setPassword('');

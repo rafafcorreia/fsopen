@@ -1,6 +1,6 @@
 import { useImperativeHandle, useState } from 'react';
 
-const Tooglable = (props) => {
+const Tooglable = ({ ref, buttonLabel, children }) => {
   const [visible, setVisible] = useState(false);
 
   const showWhenVisible = { display: visible ? '' : 'none' };
@@ -10,17 +10,17 @@ const Tooglable = (props) => {
     setVisible(!visible);
   };
 
-  useImperativeHandle(props.ref, () => {
+  useImperativeHandle(ref, () => {
     return { toogleVisibility };
   });
 
   return (
     <>
       <div style={hideWhenVisible}>
-        <button onClick={toogleVisibility}>{props.buttonLabel}</button>
+        <button onClick={toogleVisibility}>{buttonLabel}</button>
       </div>
       <div style={showWhenVisible}>
-        {props.children}
+        {children}
         <button onClick={toogleVisibility}>cancel</button>
       </div>
     </>

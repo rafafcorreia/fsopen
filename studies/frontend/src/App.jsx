@@ -11,7 +11,10 @@ const App = () => {
   const [notes, setNotes] = useState([]);
   const [showAll, setShowAll] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const loggedUserJSON = window.localStorage.getItem('loggedNoteAppUser');
+    return loggedUserJSON ? JSON.parse(loggedUserJSON) : null;
+  });
 
   const noteFormRef = useRef();
 
@@ -22,13 +25,8 @@ const App = () => {
   }, []);
 
   useEffect(() => {
-    const loggedUserJSON = window.localStorage.getItem('loggedNoteAppUser');
-    if (loggedUserJSON) {
-      const user = JSON.parse(loggedUserJSON);
-      setUser(user);
-      notesService.setToken(user.token);
-    }
-  }, []);
+    notesService.setToken(user?.token ?? null);
+  }, [user]);
 
   console.log('render', notes.length, 'notes');
 
@@ -66,7 +64,6 @@ const App = () => {
 
   const handleLogout = () => {
     localStorage.removeItem('loggedNoteAppUser');
-    notesService.setToken(null);
     setUser(null);
   };
 
