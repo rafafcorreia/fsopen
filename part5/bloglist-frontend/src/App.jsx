@@ -16,9 +16,7 @@ const App = () => {
 
   const togglableRef = useRef();
 
-  const sortedBlogsDesc = blogs.toSorted((a, b) => 
-    b.likes - a.likes
-  )
+  const sortedBlogsDesc = blogs.toSorted((a, b) => b.likes - a.likes);
 
   useEffect(() => {
     blogService.getAll().then((blogs) => setBlogs(blogs));
@@ -163,6 +161,23 @@ const App = () => {
     }
   };
 
+  const removeBlog = async (blog) => {
+    try {
+      await blogService.remove(blog);
+      setBlogs((current) => current.filter((b) => b.id !== blog.id));
+      setUpNotification({
+        message: `Blog "${blog.title}"removed successfully!`,
+        success: true,
+      });
+    } catch (error) {
+      console.log(error);
+      setUpNotification({
+        message: 'Something gone wrong. Please try again in a few moments',
+        success: false,
+      });
+    }
+  };
+
   const showNotification = () => {
     const { message, success } = notification;
     let style;
@@ -219,7 +234,13 @@ const App = () => {
             <BlogForm createBlog={createBlog} />
           </Togglable>
           {sortedBlogsDesc.map((blog) => (
-            <Blog key={blog.id} blog={blog} updateBlog={updateBlog} />
+            <Blog
+              key={blog.id}
+              blog={blog}
+              updateBlog={updateBlog}
+              user={user}
+              removeBlog={removeBlog}
+            />
           ))}
         </div>
       )}
