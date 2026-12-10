@@ -22,7 +22,7 @@ const Blog = ({ blog, updateBlog, removeBlog, user }) => {
   };
 
   return (
-    <div style={style}>
+    <li style={style}>
       {visible && (
         <>
           <p>
@@ -48,7 +48,7 @@ const Blog = ({ blog, updateBlog, removeBlog, user }) => {
           </p>
         </>
       )}
-    </div>
+    </li>
   );
 };
 

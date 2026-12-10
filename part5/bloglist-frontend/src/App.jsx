@@ -233,15 +233,17 @@ const App = () => {
           <Togglable btnLabel="create new blog" ref={togglableRef}>
             <BlogForm createBlog={createBlog} />
           </Togglable>
-          {sortedBlogsDesc.map((blog) => (
-            <Blog
-              key={blog.id}
-              blog={blog}
-              updateBlog={updateBlog}
-              user={user}
-              removeBlog={removeBlog}
-            />
-          ))}
+          <ul style={{ margin: 0, padding: 0, listStyleType: 'none' }}>
+            {sortedBlogsDesc.map((blog) => (
+              <Blog
+                key={blog.id}
+                blog={blog}
+                updateBlog={updateBlog}
+                user={user}
+                removeBlog={removeBlog}
+              />
+            ))}
+          </ul>
         </div>
       )}
     </>
