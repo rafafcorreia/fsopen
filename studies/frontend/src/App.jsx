@@ -5,7 +5,7 @@ import Notification from './components/Notification';
 import Footer from './components/Footer';
 import LoginForm from './components/LoginForm';
 import NoteForm from './components/NoteForm';
-import Tooglable from './components/Tooglable';
+import Togglable from './components/Togglable';
 
 const App = () => {
   const [notes, setNotes] = useState([]);
@@ -30,7 +30,7 @@ const App = () => {
 
   console.log('render', notes.length, 'notes');
 
-  const handleToogleImportance = (id) => {
+  const handleToggleImportance = (id) => {
     const note = notes.find((n) => n.id === id);
     const changedNote = { ...note, important: !note.important };
 
@@ -56,7 +56,7 @@ const App = () => {
   const notesToShow = showAll ? notes : notes.filter((note) => note.important);
 
   const addNote = (newNote) => {
-    noteFormRef.current.toogleVisibility();
+    noteFormRef.current.toggleVisibility();
     return notesService.create(newNote).then((savedNote) => {
       setNotes((currentNotes) => currentNotes.concat(savedNote));
     });
@@ -73,17 +73,17 @@ const App = () => {
       <Notification message={errorMessage} />
 
       {!user && (
-        <Tooglable buttonLabel="log in">
+        <Togglable buttonLabel="log in">
           <LoginForm setUser={setUser} setErrorMessage={setErrorMessage} />
-        </Tooglable>
+        </Togglable>
       )}
       {user && (
         <>
           <p>{user.name} logged in</p>
           <button onClick={handleLogout}>logout</button>
-          <Tooglable buttonLabel="new note" ref={noteFormRef}>
+          <Togglable buttonLabel="new note" ref={noteFormRef}>
             <NoteForm addNote={addNote} />
-          </Tooglable>
+          </Togglable>
         </>
       )}
 
@@ -97,7 +97,7 @@ const App = () => {
           <Note
             key={note.id}
             note={note}
-            toogleImportance={() => handleToogleImportance(note.id)}
+            toggleImportance={() => handleToggleImportance(note.id)}
           />
         ))}
       </ul>
