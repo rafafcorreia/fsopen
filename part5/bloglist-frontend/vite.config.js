@@ -12,4 +12,9 @@ export default defineConfig({
       },
     },
   },
+  test: {
+    setupFiles: './testSetup.js',
+    environment: 'jsdom',
+    globals: true,
+  },
 });
