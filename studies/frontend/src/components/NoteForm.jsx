@@ -18,7 +18,11 @@ const NoteForm = ({ addNote }) => {
     <>
       <h2>Create a new note</h2>
       <form onSubmit={handleNewNoteSubmit}>
-        <input value={newNote} onChange={handleNoteChange} />
+        <input
+          value={newNote}
+          onChange={handleNoteChange}
+          placeholder="content..."
+        />
         <button type="submit">Save</button>
       </form>
     </>
