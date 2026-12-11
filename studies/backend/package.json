@@ -10,7 +10,8 @@
     "dev": "NODE_ENV=development node --watch index.js",
     "test": "NODE_ENV=test node --test",
     "build:ui": "rm -rf dist && cd ../frontend/ && npm run build && cp -r dist ../backend",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "start:test": "NODE_ENV=test node --watch index.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
