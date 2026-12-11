@@ -1,7 +1,16 @@
 const { test, describe, expect, beforeEach } = require('@playwright/test');
 
 describe('Note app', () => {
-  beforeEach(async ({ page }) => {
+  beforeEach(async ({ page, request }) => {
+    await request.post('http://localhost:3001/api/testing/reset');
+    await request.post('http://localhost:3001/api/users', {
+      data: {
+        username: 'randomusername',
+        name: 'John Smith',
+        password: 'supersecret',
+      },
+    });
+
     await page.goto('http://localhost:5173');
   });
 
