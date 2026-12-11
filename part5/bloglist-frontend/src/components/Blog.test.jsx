@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import Blog from './Blog';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -56,5 +56,19 @@ describe('<Blog />', () => {
     expect.soft(element).toHaveTextContent('John Doe');
     expect.soft(element).not.toHaveTextContent(/Likes: 7/);
     expect.soft(element).not.toHaveTextContent('https://test-blog.test');
+  });
+
+  test('event handler is called twice if like button is clicked twice', async () => {
+    const mockedHandler = vi.fn();
+    render(<Blog blog={blog} user={user} updateBlog={mockedHandler} />);
+    const u = userEvent.setup();
+
+    const showButton = screen.getByRole('button', { name: 'show' });
+    await u.click(showButton);
+    const likeButton = screen.getByRole('button', { name: 'like' });
+    await u.click(likeButton);
+    await u.click(likeButton);
+
+    expect.soft(mockedHandler).toHaveBeenCalledTimes(2);
   });
 });
