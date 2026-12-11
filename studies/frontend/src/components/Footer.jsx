@@ -5,7 +5,7 @@ const Footer = () => {
     <div style={footerStyle}>
       <br />
       <p>
-        Note app, Deparment of Computer Science, University of Helsinki 2025
+        Note app, Department of Computer Science, University of Helsinki 2025
       </p>
     </div>
   );
