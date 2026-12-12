@@ -56,8 +56,8 @@ const App = () => {
   const notesToShow = showAll ? notes : notes.filter((note) => note.important);
 
   const addNote = (newNote) => {
-    noteFormRef.current.toggleVisibility();
     return notesService.create(newNote).then((savedNote) => {
+      noteFormRef.current.toggleVisibility();
       setNotes((currentNotes) => currentNotes.concat(savedNote));
     });
   };
