@@ -62,15 +62,22 @@ describe('Note app', () => {
       ).toBeVisible();
     });
 
-    describe('and a note exists', () => {
+    describe('and several notes exists', () => {
       beforeEach(async ({ page }) => {
-        await helper.createNote(page, 'test note');
+        await helper.createNote(page, 'first note');
+        await helper.createNote(page, 'second note');
+        await helper.createNote(page, 'third note');
       });
 
-      test('importance can be changed', async ({ page }) => {
-        await page.getByRole('button', { name: /make not important/ }).click();
+      test('one of those can be made nonimportant', async ({ page }) => {
+        const secondNote = page
+          .getByRole('listitem')
+          .filter({ hasText: 'second note' });
+        await secondNote
+          .getByRole('button', { name: /make not important/ })
+          .click();
         await expect(
-          page.getByRole('button', { name: /make important/ }),
+          secondNote.getByRole('button', { name: /make important/ }),
         ).toBeVisible();
       });
     });
