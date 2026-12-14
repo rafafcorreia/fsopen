@@ -156,6 +156,28 @@ describe('Blog app', () => {
         await blog.getByRole('button', { name: 'like' }).click();
         await expect(blog.getByText(/^Likes: 1\b/)).toBeVisible();
       });
+
+      test('can delete a blog', async ({ page }) => {
+        const blogList = page.getByRole('listitem');
+        const blog = blogList
+          .filter({ hasText: 'Test Blog' })
+          .filter({ hasText: 'Test Author' });
+
+        await expect(blog).toBeVisible();
+
+        await blog.getByRole('button', { name: 'show' }).click();
+
+        page.once('dialog', (dialog) => dialog.accept());
+        await blog.getByRole('button', { name: 'remove', exact: true }).click();
+        await expect(
+          page
+            .getByRole('paragraph')
+            .filter({ hasText: /^Blog "Test Blog" removed successfully!$/ }),
+        ).toBeVisible();
+        await expect(blog).not.toBeVisible();
+
+        await expect(blogList).toHaveCount(0);
+      });
     });
   });
 });
