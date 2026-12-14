@@ -1,14 +1,16 @@
 const { test, describe, beforeEach, expect } = require('@playwright/test');
+const helper = require('./helper');
 
 describe('Blog app', () => {
   beforeEach(async ({ page, request }) => {
-    await request.post('/api/testing/reset');
+    await request.post('/api/testing/reset', { failOnStatusCode: true });
     await request.post('/api/users', {
       data: {
         username: 'superuser',
         name: 'Admin',
         password: 'Supersecret123#',
       },
+      failOnStatusCode: true,
     });
     await page.goto('/');
   });
@@ -94,6 +96,38 @@ describe('Blog app', () => {
         expect.soft(usernameInput).toHaveValue('superuser'),
         expect.soft(passwordInput).toHaveValue('wrongpassword'),
       ]);
+    });
+  });
+
+  describe('When logged in', () => {
+    beforeEach(async ({ page }) => {
+      await helper.logIn(page, 'superuser', 'Supersecret123#');
+    });
+
+    test('a new blog can be created', async ({ page }) => {
+      await page.getByRole('button', { name: 'create new blog' }).click();
+      await expect(
+        page.getByRole('heading', { name: 'create new' }),
+      ).toBeVisible();
+      await expect(page.getByRole('button', { name: 'cancel' })).toBeVisible();
+      await page.getByRole('textbox', { name: 'title' }).fill('Lorem Ipsum');
+      await page.getByRole('textbox', { name: 'author' }).fill('John Doe');
+      await page
+        .getByRole('textbox', { name: 'url' })
+        .fill('https://www.lorem-ipsum.test');
+      await page.getByRole('button', { name: 'create', exact: true }).click();
+      await expect(
+        page
+          .getByRole('paragraph')
+          .filter({ hasText: 'Blog created successfully!' }),
+      ).toBeVisible();
+      const blogList = page.getByRole('listitem');
+      await expect(blogList).toHaveCount(1);
+      const savedBlog = blogList.filter({ hasText: 'Lorem Ipsum John Doe' });
+      await expect(savedBlog).toBeVisible();
+      await expect(
+        savedBlog.getByRole('button', { name: 'show' }),
+      ).toBeVisible();
     });
   });
 });
