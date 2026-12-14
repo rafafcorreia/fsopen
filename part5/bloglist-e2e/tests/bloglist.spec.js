@@ -178,6 +178,43 @@ describe('Blog app', () => {
 
         await expect(blogList).toHaveCount(0);
       });
+
+      describe('when logged in as another user', () => {
+        beforeEach(async ({ page, request }) => {
+          await request.post('/api/users', {
+            data: {
+              username: 'foo',
+              name: 'Foo User',
+              password: 'Supersecret234#',
+            },
+            failOnStatusCode: true,
+          });
+
+          await page.getByRole('button', { name: 'logout' }).click();
+          await helper.logIn(page, 'foo', 'Supersecret234#');
+          await expect(
+            page
+              .getByRole('paragraph')
+              .filter({ hasText: /^Foo User logged in/ }),
+          ).toBeVisible();
+        });
+
+        test('cannot see the delete button', async ({ page }) => {
+          const blogList = page.getByRole('listitem');
+          const blog = blogList
+            .filter({ hasText: 'Test Blog' })
+            .filter({ hasText: 'Test Author' });
+
+          await expect(blog).toBeVisible();
+          await blog.getByRole('button', { name: 'show' }).click();
+          await expect
+            .soft(blog.getByText('https://www.test-blog.test'))
+            .toBeVisible();
+          await expect(
+            blog.getByRole('button', { name: 'remove', exact: true }),
+          ).not.toBeVisible();
+        });
+      });
     });
   });
 });
