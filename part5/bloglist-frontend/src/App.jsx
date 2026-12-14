@@ -166,7 +166,7 @@ const App = () => {
       await blogService.remove(blog);
       setBlogs((current) => current.filter((b) => b.id !== blog.id));
       setUpNotification({
-        message: `Blog "${blog.title}"removed successfully!`,
+        message: `Blog "${blog.title}" removed successfully!`,
         success: true,
       });
     } catch (error) {
