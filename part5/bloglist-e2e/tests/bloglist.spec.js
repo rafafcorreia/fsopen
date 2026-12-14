@@ -129,5 +129,33 @@ describe('Blog app', () => {
         savedBlog.getByRole('button', { name: 'show' }),
       ).toBeVisible();
     });
+
+    describe('and with blog stored already', () => {
+      beforeEach(async ({ page }) => {
+        await helper.createBlog(
+          page,
+          'Test Blog',
+          'Test Author',
+          'https://www.test-blog.test',
+        );
+      });
+
+      test('can like a blog', async ({ page }) => {
+        const blog = page
+          .getByRole('listitem')
+          .filter({ hasText: 'Test Blog' })
+          .filter({ hasText: 'Test Author' });
+
+        await expect(blog).toBeVisible();
+
+        await blog.getByRole('button', { name: 'show' }).click();
+        await expect
+          .soft(blog.getByText('https://www.test-blog.test'))
+          .toBeVisible();
+        await expect(blog.getByText(/^Likes: 0\b/)).toBeVisible();
+        await blog.getByRole('button', { name: 'like' }).click();
+        await expect(blog.getByText(/^Likes: 1\b/)).toBeVisible();
+      });
+    });
   });
 });
