@@ -130,13 +130,27 @@ describe('Blog app', () => {
       ).toBeVisible();
     });
 
-    describe('and with blog stored already', () => {
+    describe('and with blogs stored already', () => {
       beforeEach(async ({ page }) => {
         await helper.createBlog(
           page,
           'Test Blog',
           'Test Author',
           'https://www.test-blog.test',
+        );
+
+        await helper.createBlog(
+          page,
+          'A second blog',
+          'Bar',
+          'https://www.second-blog.test',
+        );
+
+        await helper.createBlog(
+          page,
+          'A third one',
+          'Test Author',
+          'https://www.third-blog.test',
         );
       });
 
@@ -160,8 +174,8 @@ describe('Blog app', () => {
       test('can delete a blog', async ({ page }) => {
         const blogList = page.getByRole('listitem');
         const blog = blogList
-          .filter({ hasText: 'Test Blog' })
-          .filter({ hasText: 'Test Author' });
+          .filter({ hasText: 'A second blog' })
+          .filter({ hasText: 'Bar' });
 
         await expect(blog).toBeVisible();
 
@@ -170,13 +184,13 @@ describe('Blog app', () => {
         page.once('dialog', (dialog) => dialog.accept());
         await blog.getByRole('button', { name: 'remove', exact: true }).click();
         await expect(
-          page
-            .getByRole('paragraph')
-            .filter({ hasText: /^Blog "Test Blog" removed successfully!$/ }),
+          page.getByRole('paragraph').filter({
+            hasText: /^Blog "A second blog" removed successfully!$/,
+          }),
         ).toBeVisible();
         await expect(blog).not.toBeVisible();
 
-        await expect(blogList).toHaveCount(0);
+        await expect(blogList).toHaveCount(2);
       });
 
       describe('when logged in as another user', () => {
