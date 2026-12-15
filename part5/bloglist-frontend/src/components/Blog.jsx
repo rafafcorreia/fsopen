@@ -4,7 +4,7 @@ const Blog = ({ blog, updateBlog, removeBlog, user }) => {
   const [visible, setVisible] = useState(false);
 
   const style = {
-    padding: '10px',
+    padding: '0 5px',
     border: '2px solid black',
     margin: '10px 5px',
   };
