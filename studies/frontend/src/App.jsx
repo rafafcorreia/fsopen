@@ -47,6 +47,11 @@ const App = () => {
       });
   };
 
+  const deleteNote = async (id) => {
+    await notesService.remove(id);
+    setNotes((current) => current.filter((n) => n.id !== id));
+  };
+
   const padding = {
     padding: 5,
   };
@@ -69,7 +74,13 @@ const App = () => {
         <Routes>
           <Route
             path="/notes/:id"
-            element={<Note notes={notes} toggleImportance={toggleImportance} />}
+            element={
+              <Note
+                notes={notes}
+                toggleImportance={toggleImportance}
+                deleteNote={deleteNote}
+              />
+            }
           />
           <Route
             path="/notes"

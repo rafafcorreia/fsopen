@@ -1,17 +1,19 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const NoteForm = ({ addNote }) => {
   const [newNote, setNewNote] = useState('');
+  const navigate = useNavigate();
 
   const handleNoteChange = (event) => {
     setNewNote(event.target.value);
   };
 
-  const handleNewNoteSubmit = (event) => {
+  const handleNewNoteSubmit = async (event) => {
     event.preventDefault();
-    addNote({ content: newNote, important: true }).then(() => {
-      setNewNote('');
-    });
+    await addNote({ content: newNote, important: true });
+    navigate('/notes');
+    setNewNote('');
   };
 
   return (
