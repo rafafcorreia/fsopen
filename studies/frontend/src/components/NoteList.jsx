@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import Note from './Note';
 import notesService from '../services/notes';
 import Notification from './Notification';
 import LoginForm from './LoginForm';
 import Togglable from './Togglable';
+import { Link } from 'react-router-dom';
 
 const NoteList = ({ notes }) => {
   const [showAll, setShowAll] = useState(true);
@@ -16,29 +16,6 @@ const NoteList = ({ notes }) => {
   useEffect(() => {
     notesService.setToken(user?.token ?? null);
   }, [user]);
-
-  const handleToggleImportance = (id) => {
-    const note = notes.find((n) => n.id === id);
-    const changedNote = { ...note, important: !note.important };
-
-    notesService
-      .update(changedNote)
-      .then((updatedNote) => {
-        // setNotes((notes) =>
-        //   notes.map((note) => (note.id === id ? updatedNote : note)),
-        // );
-      })
-      .catch((error) => {
-        console.log(error);
-        setErrorMessage(
-          `Note '${note.content}' was already removed from server`,
-        );
-        setTimeout(() => {
-          setErrorMessage('');
-        }, 5_000);
-        // setNotes(notes.filter((note) => note.id !== id));
-      });
-  };
 
   const notesToShow = showAll ? notes : notes.filter((note) => note.important);
 
@@ -71,11 +48,9 @@ const NoteList = ({ notes }) => {
       </div>
       <ul>
         {notesToShow.map((note) => (
-          <Note
-            key={note.id}
-            note={note}
-            toggleImportance={() => handleToggleImportance(note.id)}
-          />
+          <li key={note.id}>
+            <Link to={`/notes/${note.id}`}>{note.content}</Link>
+          </li>
         ))}
       </ul>
     </div>

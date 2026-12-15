@@ -3,12 +3,14 @@ import userEvent from '@testing-library/user-event';
 import Note from './Note';
 
 test('renders content', () => {
-  const note = {
-    content: 'Component testing is done with react-testing-library',
-    important: true,
-  };
+  const notes = [
+    {
+      content: 'Component testing is done with react-testing-library',
+      important: true,
+    },
+  ];
 
-  render(<Note note={note} />);
+  render(<Note notes={notes} />);
 
   const element = screen.getByText(
     'Component testing is done with react-testing-library',
@@ -17,14 +19,16 @@ test('renders content', () => {
 });
 
 test('clicking the button calls event handler once', async () => {
-  const note = {
-    content: 'Component testing is done with react-testing-library',
-    important: true,
-  };
+  const notes = [
+    {
+      content: 'Component testing is done with react-testing-library',
+      important: true,
+    },
+  ];
 
   const mockHandler = vi.fn();
 
-  render(<Note note={note} toggleImportance={mockHandler} />);
+  render(<Note notes={notes} toggleImportance={mockHandler} />);
 
   const user = userEvent.setup();
   const button = screen.getByText('make not important');
