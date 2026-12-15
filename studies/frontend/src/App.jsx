@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import notesService from './services/notes';
 import Footer from './components/Footer';
 import NoteForm from './components/NoteForm';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import { Routes, Route, Link, useMatch } from 'react-router-dom';
 import NoteList from './components/NoteList';
 import Home from './components/Home';
 import Note from './components/Note';
@@ -56,43 +56,42 @@ const App = () => {
     padding: 5,
   };
 
+  const match = useMatch('/notes/:id');
+  const note = match ? notes.find((n) => n.id === match.params.id) : null;
+
   return (
     <>
       <Notification message={errorMessage} />
-      <Router>
-        <div>
-          <Link style={padding} to="/">
-            home
-          </Link>
-          <Link style={padding} to="/notes">
-            notes
-          </Link>
-          <Link style={padding} to="/create">
-            new note
-          </Link>
-        </div>
-        <Routes>
-          <Route
-            path="/notes/:id"
-            element={
-              <Note
-                notes={notes}
-                toggleImportance={toggleImportance}
-                deleteNote={deleteNote}
-              />
-            }
-          />
-          <Route
-            path="/notes"
-            element={
-              <NoteList notes={notes} setErrorMessage={setErrorMessage} />
-            }
-          />
-          <Route path="/create" element={<NoteForm addNote={addNote} />} />
-          <Route path="/" element={<Home />} />
-        </Routes>
-        <Footer />
-      </Router>
+      <div>
+        <Link style={padding} to="/">
+          home
+        </Link>
+        <Link style={padding} to="/notes">
+          notes
+        </Link>
+        <Link style={padding} to="/create">
+          new note
+        </Link>
+      </div>
+      <Routes>
+        <Route
+          path="/notes/:id"
+          element={
+            <Note
+              note={note}
+              toggleImportance={toggleImportance}
+              deleteNote={deleteNote}
+            />
+          }
+        />
+        <Route
+          path="/notes"
+          element={<NoteList notes={notes} setErrorMessage={setErrorMessage} />}
+        />
+        <Route path="/create" element={<NoteForm addNote={addNote} />} />
+        <Route path="/" element={<Home />} />
+      </Routes>
+      <Footer />
     </>
   );
 };

@@ -1,12 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import NoteForm from './NoteForm';
+import { MemoryRouter } from 'react-router-dom';
 
 test('<NoteForm /> calls onSubmit with entered input', async () => {
   const addNote = vi.fn().mockResolvedValue(undefined);
   const user = userEvent.setup();
 
-  render(<NoteForm addNote={addNote} />);
+  render(
+    <MemoryRouter>
+      <NoteForm addNote={addNote} />
+    </MemoryRouter>,
+  );
 
   const input = screen.getByPlaceholderText('content...');
   const sendButton = screen.getByText('Save');

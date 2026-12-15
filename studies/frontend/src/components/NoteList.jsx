@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import notesService from '../services/notes';
-import Notification from './Notification';
 import LoginForm from './LoginForm';
 import Togglable from './Togglable';
 import { Link } from 'react-router-dom';
