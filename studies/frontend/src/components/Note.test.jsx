@@ -1,16 +1,24 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Note from './Note';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 test('renders content', () => {
   const notes = [
     {
+      id: '1234567890abcdef12345678',
       content: 'Component testing is done with react-testing-library',
       important: true,
     },
   ];
 
-  render(<Note notes={notes} />);
+  render(
+    <MemoryRouter initialEntries={[`/notes/${notes[0].id}`]}>
+      <Routes>
+        <Route path="/notes/:id" element={<Note notes={notes} />} />
+      </Routes>
+    </MemoryRouter>,
+  );
 
   const element = screen.getByText(
     'Component testing is done with react-testing-library',
@@ -21,6 +29,7 @@ test('renders content', () => {
 test('clicking the button calls event handler once', async () => {
   const notes = [
     {
+      id: '1234567890abcdef12345678',
       content: 'Component testing is done with react-testing-library',
       important: true,
     },
@@ -28,7 +37,16 @@ test('clicking the button calls event handler once', async () => {
 
   const mockHandler = vi.fn();
 
-  render(<Note notes={notes} toggleImportance={mockHandler} />);
+  render(
+    <MemoryRouter initialEntries={[`/notes/${notes[0].id}`]}>
+      <Routes>
+        <Route
+          path="/notes/:id"
+          element={<Note notes={notes} toggleImportance={mockHandler} />}
+        />
+      </Routes>
+    </MemoryRouter>,
+  );
 
   const user = userEvent.setup();
   const button = screen.getByText('make not important');
