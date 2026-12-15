@@ -193,6 +193,37 @@ describe('Blog app', () => {
         await expect(blogList).toHaveCount(2);
       });
 
+      test('blogs are sorted by likes in descending order', async ({
+        page,
+      }) => {
+        const blogList = page.getByRole('listitem');
+        const blogA = blogList
+          .filter({ hasText: 'Test Blog' })
+          .filter({ hasText: 'Test Author' });
+        const blogB = blogList
+          .filter({ hasText: 'A second blog' })
+          .filter({ hasText: 'Bar' });
+        const blogC = blogList
+          .filter({ hasText: 'A third one' })
+          .filter({ hasText: 'Test Author' });
+
+        await blogC.getByRole('button', { name: 'show' }).click();
+        await blogC.getByRole('button', { name: 'like' }).click();
+        await expect(blogC.getByText(/^Likes: 1\b/)).toBeVisible();
+        await blogC.getByRole('button', { name: 'like' }).click();
+        await expect(blogC.getByText(/^Likes: 2\b/)).toBeVisible();
+
+        await blogA.getByRole('button', { name: 'show' }).click();
+        await blogA.getByRole('button', { name: 'like' }).click();
+        await expect(blogA.getByText(/^Likes: 1\b/)).toBeVisible();
+
+        await expect(blogList).toHaveText([
+          /^A third one Test Author/,
+          /^Test Blog Test Author/,
+          /^A second blog Bar/,
+        ]);
+      });
+
       describe('when logged in as another user', () => {
         beforeEach(async ({ page, request }) => {
           await request.post('/api/users', {
