@@ -5,9 +5,8 @@ import LoginForm from './LoginForm';
 import Togglable from './Togglable';
 import { Link } from 'react-router-dom';
 
-const NoteList = ({ notes }) => {
+const NoteList = ({ notes, setErrorMessage }) => {
   const [showAll, setShowAll] = useState(true);
-  const [errorMessage, setErrorMessage] = useState(null);
   const [user, setUser] = useState(() => {
     const loggedUserJSON = window.localStorage.getItem('loggedNoteAppUser');
     return loggedUserJSON ? JSON.parse(loggedUserJSON) : null;
@@ -27,8 +26,6 @@ const NoteList = ({ notes }) => {
   return (
     <div>
       <h1>Notes</h1>
-      <Notification message={errorMessage} />
-
       {!user && (
         <Togglable buttonLabel="log in">
           <LoginForm setUser={setUser} setErrorMessage={setErrorMessage} />
