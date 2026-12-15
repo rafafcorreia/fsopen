@@ -61,6 +61,7 @@ const App = () => {
   const onSubmitLogout = () => {
     window.localStorage.removeItem('loggedInBloglistUser');
     setUser(null);
+    blogService.setToken(null);
     setUpNotification({
       message: 'Logged out successfully!',
       success: true,
