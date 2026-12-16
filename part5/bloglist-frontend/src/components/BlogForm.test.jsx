@@ -1,6 +1,7 @@
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/react';
 import BlogForm from './BlogForm';
+import { MemoryRouter } from 'react-router-dom';
 
 describe('<BlogForm />', () => {
   test('create blog with valid input', async () => {
@@ -10,7 +11,11 @@ describe('<BlogForm />', () => {
 
     const mockedHandler = vi.fn().mockResolvedValue(true);
     const user = userEvent.setup();
-    render(<BlogForm createBlog={mockedHandler} />);
+    render(
+      <MemoryRouter>
+        <BlogForm createBlog={mockedHandler} />
+      </MemoryRouter>,
+    );
 
     const titleInput = screen.getByRole('textbox', { name: /title/ });
     const authorInput = screen.getByRole('textbox', { name: /author/ });

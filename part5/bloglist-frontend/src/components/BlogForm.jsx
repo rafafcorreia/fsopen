@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const BlogForm = ({ createBlog }) => {
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
   const [url, setUrl] = useState('');
+  const navigate = useNavigate();
 
   const onSubmitNewBlog = async (event) => {
     event.preventDefault();
@@ -12,11 +14,12 @@ const BlogForm = ({ createBlog }) => {
       author,
       url,
     });
-    if (isCreated) {
-      setTitle('');
-      setAuthor('');
-      setUrl('');
-    }
+    if (!isCreated) return;
+
+    navigate('/');
+    setTitle('');
+    setAuthor('');
+    setUrl('');
   };
 
   return (

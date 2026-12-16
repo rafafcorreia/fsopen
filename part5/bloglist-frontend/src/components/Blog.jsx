@@ -15,7 +15,8 @@ const Blog = ({ blog, updateBlog, removeBlog, user }) => {
       `Remove blog "${blog.title}" by ${blog.author}?`,
     );
     if (!canRemove) return;
-    await removeBlog(blog);
+    const isDeleted = await removeBlog(blog);
+    if (!isDeleted) return;
     navigate('/');
   };
 

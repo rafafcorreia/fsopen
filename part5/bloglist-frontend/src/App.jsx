@@ -6,6 +6,7 @@ import BlogList from './components/BlogList';
 import LoginForm from './components/LoginForm';
 import Notification from './components/Notification';
 import Blog from './components/Blog';
+import BlogForm from './components/BlogForm';
 
 let notificationTimer = null;
 
@@ -70,43 +71,41 @@ const App = () => {
     navigate('/');
   };
 
-  // TODO: will be used in a new route
-  // const createBlog = async (newBlog) => {
-  //   try {
-  //     const savedBlog = await blogService.create(newBlog);
-  //     setBlogs((current) => current.concat(savedBlog));
-  //     setUpNotification({
-  //       message: 'Blog created successfully!',
-  //       success: true,
-  //     });
-  //     togglableRef.current.hide();
-  //     return true;
-  //   } catch (error) {
-  //     if (error.status === 400) {
-  //       setUpNotification({
-  //         message: 'Title and URL are required',
-  //         success: false,
-  //       });
-  //       return false;
-  //     }
-  //     if (error.status === 401) {
-  //       setUpNotification({
-  //         message: 'Session expired. Please log in again before proceeding',
-  //         success: false,
-  //       });
-  //       window.localStorage.removeItem('loggedInBloglistUser');
-  //       blogService.setToken(null);
-  //       setUser(null);
-  //       return false;
-  //     }
-  //     console.log(error);
-  //     setUpNotification({
-  //       message: 'Something gone wrong. Please try again in a few moments',
-  //       success: false,
-  //     });
-  //     return false;
-  //   }
-  // };
+  const createBlog = async (newBlog) => {
+    try {
+      const savedBlog = await blogService.create(newBlog);
+      setBlogs((current) => current.concat(savedBlog));
+      setUpNotification({
+        message: 'Blog created successfully!',
+        success: true,
+      });
+      return true;
+    } catch (error) {
+      if (error.status === 400) {
+        setUpNotification({
+          message: 'Title and URL are required',
+          success: false,
+        });
+        return false;
+      }
+      if (error.status === 401) {
+        setUpNotification({
+          message: 'Session expired. Please log in again before proceeding',
+          success: false,
+        });
+        window.localStorage.removeItem('loggedInBloglistUser');
+        blogService.setToken(null);
+        setUser(null);
+        return false;
+      }
+      console.log(error);
+      setUpNotification({
+        message: 'Something gone wrong. Please try again in a few moments',
+        success: false,
+      });
+      return false;
+    }
+  };
 
   const updateBlog = async (changedBlog) => {
     try {
@@ -135,12 +134,14 @@ const App = () => {
         message: `Blog "${blog.title}" removed successfully!`,
         success: true,
       });
+      return true;
     } catch (error) {
       console.log(error);
       setUpNotification({
         message: 'Something gone wrong. Please try again in a few moments',
         success: false,
       });
+      return false;
     }
   };
 
@@ -174,7 +175,14 @@ const App = () => {
             login
           </Link>
         )}
-        {user && <button onClick={onSubmitLogout}>logout</button>}
+        {user && (
+          <>
+            <Link style={linkStyle} to={'/create'}>
+              new blog
+            </Link>
+            <button onClick={onSubmitLogout}>logout</button>
+          </>
+        )}
       </div>
       {notification && <Notification notification={notification} />}
       <Routes>
@@ -191,6 +199,7 @@ const App = () => {
             />
           }
         />
+        <Route path="/create" element={<BlogForm createBlog={createBlog} />} />
       </Routes>
     </>
   );
