@@ -1,14 +1,14 @@
-import { expect, test, vi } from 'vitest';
 import Blog from './Blog';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 
 describe('<Blog />', () => {
   const blog = {
     title: 'a test blog',
     author: 'John Doe',
     likes: 7,
-    url: 'https://test-blog.test',
+    url: 'https://www.test-blog.test',
     user: {
       id: '123',
       name: 'test user',
@@ -20,51 +20,91 @@ describe('<Blog />', () => {
     name: 'test user',
   };
 
-  test('displays only title and author by default', () => {
-    render(<Blog blog={blog} user={user} />);
+  // eslint-disable-next-line
+  test("all content and interactions are displayed when authenticated as the blog's user", () => {
+    render(
+      <MemoryRouter>
+        <Blog blog={blog} user={user} />
+      </MemoryRouter>,
+    );
 
-    const element = screen.getByRole('listitem');
-    expect.soft(element).toHaveTextContent('a test blog');
-    expect.soft(element).toHaveTextContent('John Doe');
-    expect.soft(element).not.toHaveTextContent(/Likes: 7/);
-    expect.soft(element).not.toHaveTextContent('https://test-blog.test');
+    expect
+      .soft(screen.getByRole('heading'))
+      .toHaveTextContent(/^John Doe: a test blog$/);
+    expect
+      .soft(screen.getByRole('link'))
+      .toHaveTextContent(/^https:\/\/www.test-blog.test$/);
+    expect
+      .soft(screen.getByRole('link'))
+      .toHaveAttribute('href', 'https://www.test-blog.test');
+    expect.soft(screen.getByText(/^Likes: 7\b/)).toBeVisible();
+    expect.soft(screen.getByRole('button', { name: 'like' })).toBeVisible();
+    expect.soft(screen.getByRole('button', { name: 'like' })).toBeEnabled();
+    expect.soft(screen.getByText(/^Added by test user$/)).toBeVisible();
+    expect.soft(screen.getByRole('button', { name: 'delete' })).toBeVisible();
+    expect.soft(screen.getByRole('button', { name: 'delete' })).toBeEnabled();
   });
 
-  test('url and likes are displayed when the show button is clicked', async () => {
-    render(<Blog blog={blog} user={user} />);
-    const u = userEvent.setup();
+  // eslint-disable-next-line
+  test("delete button is not displayed when not authenticated as the blog's user", () => {
+    const user = {
+      id: '124',
+      name: 'another test user',
+    };
 
-    const element = screen.getByRole('listitem');
-    const button = screen.getByRole('button', { name: 'show' });
-    await u.click(button);
-    expect.soft(element).toHaveTextContent('a test blog');
-    expect.soft(element).toHaveTextContent('John Doe');
-    expect.soft(element).toHaveTextContent(/Likes: 7/);
-    expect.soft(element).toHaveTextContent('https://test-blog.test');
+    render(
+      <MemoryRouter>
+        <Blog blog={blog} user={user} />
+      </MemoryRouter>,
+    );
+
+    expect
+      .soft(screen.getByRole('heading'))
+      .toHaveTextContent(/^John Doe: a test blog$/);
+    expect
+      .soft(screen.getByRole('link'))
+      .toHaveTextContent(/^https:\/\/www.test-blog.test$/);
+    expect
+      .soft(screen.getByRole('link'))
+      .toHaveAttribute('href', 'https://www.test-blog.test');
+    expect.soft(screen.getByText(/^Likes: 7\b/)).toBeVisible();
+    expect.soft(screen.getByRole('button', { name: 'like' })).toBeVisible();
+    expect.soft(screen.getByRole('button', { name: 'like' })).toBeEnabled();
+    expect.soft(screen.getByText(/^Added by test user$/)).toBeVisible();
+    expect.soft(screen.queryByRole('button', { name: 'delete' })).toBe(null);
   });
 
-  test('url and likes are hidden when the hide button is clicked', async () => {
-    render(<Blog blog={blog} user={user} />);
-    const u = userEvent.setup();
+  test('like and delete buttons are not displayed when not authenticated', () => {
+    render(
+      <MemoryRouter>
+        <Blog blog={blog} user={null} />
+      </MemoryRouter>,
+    );
 
-    const element = screen.getByRole('listitem');
-    const showButton = screen.getByRole('button', { name: 'show' });
-    await u.click(showButton);
-    const hideButton = screen.getByRole('button', { name: 'hide' });
-    await u.click(hideButton);
-    expect.soft(element).toHaveTextContent('a test blog');
-    expect.soft(element).toHaveTextContent('John Doe');
-    expect.soft(element).not.toHaveTextContent(/Likes: 7/);
-    expect.soft(element).not.toHaveTextContent('https://test-blog.test');
+    expect
+      .soft(screen.getByRole('heading'))
+      .toHaveTextContent(/^John Doe: a test blog$/);
+    expect
+      .soft(screen.getByRole('link'))
+      .toHaveTextContent(/^https:\/\/www.test-blog.test$/);
+    expect
+      .soft(screen.getByRole('link'))
+      .toHaveAttribute('href', 'https://www.test-blog.test');
+    expect.soft(screen.getByText(/^Likes: 7\b/)).toBeVisible();
+    expect.soft(screen.getByText(/^Added by test user$/)).toBeVisible();
+    expect.soft(screen.queryByRole('button', { name: 'like' })).toBe(null);
+    expect.soft(screen.queryByRole('button', { name: 'delete' })).toBe(null);
   });
 
   test('event handler is called twice if like button is clicked twice', async () => {
     const mockedHandler = vi.fn();
-    render(<Blog blog={blog} user={user} updateBlog={mockedHandler} />);
+    render(
+      <MemoryRouter>
+        <Blog blog={blog} user={user} updateBlog={mockedHandler} />
+      </MemoryRouter>,
+    );
     const u = userEvent.setup();
 
-    const showButton = screen.getByRole('button', { name: 'show' });
-    await u.click(showButton);
     const likeButton = screen.getByRole('button', { name: 'like' });
     await u.click(likeButton);
     await u.click(likeButton);

@@ -1,24 +1,22 @@
-import Blog from './Blog';
+import { Link } from 'react-router-dom';
 
-const BlogList = ({ blogs, user, updateBlog, removeBlog }) => {
+const BlogList = ({ blogs }) => {
   const sortedBlogsDesc = blogs.toSorted((a, b) => b.likes - a.likes);
+
+  const style = {
+    margin: '10px 5px',
+  };
 
   return (
     <div>
-      <h2>blogs</h2>
-      {/* {notification && showNotification()}
-    <Togglable btnLabel="create new blog" ref={togglableRef}>
-    <BlogForm createBlog={createBlog} />
-    </Togglable> */}
-      <ul style={{ margin: 0, padding: 0, listStyleType: 'none' }}>
+      <h1>blogs</h1>
+      <ul style={{ margin: '0 10px', padding: 0 }}>
         {sortedBlogsDesc.map((blog) => (
-          <Blog
-            key={blog.id}
-            blog={blog}
-            updateBlog={updateBlog}
-            user={user}
-            removeBlog={removeBlog}
-          />
+          <li key={blog.id} style={style}>
+            <Link to={`/blogs/${blog.id}`}>
+              {blog.title} by {blog.author}
+            </Link>
+          </li>
         ))}
       </ul>
     </div>

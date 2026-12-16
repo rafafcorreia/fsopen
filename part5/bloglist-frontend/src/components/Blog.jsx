@@ -1,54 +1,41 @@
-import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const Blog = ({ blog, updateBlog, removeBlog, user }) => {
-  const [visible, setVisible] = useState(false);
+  const navigate = useNavigate();
 
-  const style = {
-    padding: '0 5px',
-    border: '2px solid black',
-    margin: '10px 5px',
-  };
+  if (!blog) return null;
 
   const handleLike = (blog) => {
     const changedBlog = { ...blog, user: blog.user.id, likes: blog.likes + 1 };
     updateBlog(changedBlog);
   };
 
-  const handleDelete = (blog) => {
+  const handleDelete = async (blog) => {
     const canRemove = window.confirm(
       `Remove blog "${blog.title}" by ${blog.author}?`,
     );
-    if (canRemove) removeBlog(blog);
+    if (!canRemove) return;
+    await removeBlog(blog);
+    navigate('/');
   };
 
   return (
-    <li style={style}>
-      {visible && (
-        <>
-          <p>
-            {blog.title} {blog.author}
-            <button onClick={() => setVisible(false)}>hide</button>
-          </p>
-          <p>{blog.url}</p>
-          <p>
-            Likes: {blog.likes}{' '}
-            <button onClick={() => handleLike(blog)}>like</button>
-          </p>
-          <p>{blog.user.name}</p>
-          {user && user.id === blog.user.id && (
-            <button onClick={() => handleDelete(blog)}>remove</button>
-          )}
-        </>
+    <>
+      <h2>
+        {blog.author}: {blog.title}
+      </h2>
+      <a href={blog.url} target="_blank">
+        {blog.url}
+      </a>
+      <p>
+        Likes: {blog.likes}{' '}
+        {user && <button onClick={() => handleLike(blog)}>like</button>}
+      </p>
+      <p>Added by {blog.user.name}</p>
+      {user && user.id === blog.user.id && (
+        <button onClick={() => handleDelete(blog)}>delete</button>
       )}
-      {!visible && (
-        <>
-          <p>
-            {blog.title} {blog.author}
-            <button onClick={() => setVisible(true)}>show</button>
-          </p>
-        </>
-      )}
-    </li>
+    </>
   );
 };
 

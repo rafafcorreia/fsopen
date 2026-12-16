@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import blogService from './services/blogs';
 import loginService from './services/login';
-import { Link, Routes, Route, useNavigate } from 'react-router-dom';
+import { Link, Routes, Route, useNavigate, useMatch } from 'react-router-dom';
 import BlogList from './components/BlogList';
 import LoginForm from './components/LoginForm';
 import Notification from './components/Notification';
+import Blog from './components/Blog';
 
 let notificationTimer = null;
 
@@ -157,6 +158,11 @@ const App = () => {
     padding: '5px',
   };
 
+  const matchBlog = useMatch('/blogs/:id');
+  const blog = matchBlog
+    ? blogs.find((b) => b.id === matchBlog.params.id)
+    : null;
+
   return (
     <>
       <div>
@@ -173,11 +179,12 @@ const App = () => {
       {notification && <Notification notification={notification} />}
       <Routes>
         <Route path="/login" element={<LoginForm login={login} />} />
+        <Route path="/" element={<BlogList blogs={blogs} />} />
         <Route
-          path="/"
+          path="/blogs/:id"
           element={
-            <BlogList
-              blogs={blogs}
+            <Blog
+              blog={blog}
               user={user}
               updateBlog={updateBlog}
               removeBlog={removeBlog}
