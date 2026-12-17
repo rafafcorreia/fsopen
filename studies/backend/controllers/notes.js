@@ -48,7 +48,11 @@ notesRouter.post('/', async (request, response) => {
   const savedNote = await note.save();
   user.notes = user.notes.concat(savedNote._id);
   await user.save();
-  response.status(201).json(savedNote);
+  const populatedNote = await Note.findById(savedNote._id).populate('user', {
+    username: 1,
+    name: 1,
+  });
+  response.status(201).json(populatedNote);
 });
 
 notesRouter.put('/:id', (request, response, next) => {
@@ -64,7 +68,11 @@ notesRouter.put('/:id', (request, response, next) => {
       note.important = important;
 
       return note.save().then((updatedNote) => {
-        response.json(updatedNote);
+        Note.findById(updatedNote._id)
+          .populate('user', { username: 1, name: 1 })
+          .then((populatedNote) => {
+            response.json(populatedNote);
+          });
       });
     })
     .catch((error) => next(error));
