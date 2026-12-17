@@ -1,12 +1,28 @@
 import { useEffect, useState } from 'react';
 import notesService from './services/notes';
-import Footer from './components/Footer';
 import NoteForm from './components/NoteForm';
 import { Routes, Route, Link, useMatch } from 'react-router-dom';
 import NoteList from './components/NoteList';
 import Home from './components/Home';
 import Note from './components/Note';
 import Notification from './components/Notification';
+import styled from 'styled-components';
+
+const Page = styled.div`
+  padding: 1em;
+  background: papayawhip;
+`;
+
+const Navigation = styled.div`
+  background: BurlyWood;
+  padding: 1em;
+`;
+
+const Footer = styled.div`
+  background: Chocolate;
+  padding: 1em;
+  margin-top: 1em;
+`;
 
 const App = () => {
   const [notes, setNotes] = useState([]);
@@ -60,9 +76,9 @@ const App = () => {
   const note = match ? notes.find((n) => n.id === match.params.id) : null;
 
   return (
-    <>
+    <Page>
       <Notification message={errorMessage} />
-      <div>
+      <Navigation>
         <Link style={padding} to="/">
           home
         </Link>
@@ -72,7 +88,7 @@ const App = () => {
         <Link style={padding} to="/create">
           new note
         </Link>
-      </div>
+      </Navigation>
       <Routes>
         <Route
           path="/notes/:id"
@@ -91,8 +107,10 @@ const App = () => {
         <Route path="/create" element={<NoteForm addNote={addNote} />} />
         <Route path="/" element={<Home />} />
       </Routes>
-      <Footer />
-    </>
+      <Footer>
+        Note app, Department of Computer Science, University of Helsinki 2026
+      </Footer>
+    </Page>
   );
 };
 
