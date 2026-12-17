@@ -36,7 +36,7 @@ describe('Blog app', () => {
       await expect
         .soft(
           page
-            .getByRole('paragraph')
+            .getByRole('alert')
             .filter({ hasText: 'Logged in successfully!' }),
         )
         .toBeVisible();
@@ -74,7 +74,7 @@ describe('Blog app', () => {
       await expect
         .soft(
           page
-            .getByRole('paragraph')
+            .getByRole('alert')
             .filter({ hasText: 'Wrong username or password' }),
         )
         .toBeVisible();
@@ -111,7 +111,7 @@ describe('Blog app', () => {
       await page.getByRole('button', { name: 'create', exact: true }).click();
       await expect(
         page
-          .getByRole('paragraph')
+          .getByRole('alert')
           .filter({ hasText: 'Blog created successfully!' }),
       ).toBeVisible();
 
@@ -158,7 +158,7 @@ describe('Blog app', () => {
         await blog.click();
 
         await expect(page).toHaveURL(/\/blogs\/\w+$/);
-        await expect(page.getByRole('heading')).toHaveText(
+        await expect(page.getByRole('heading', { level: 2 })).toHaveText(
           /^Test Author: Test Blog$/,
         );
         await expect(page.getByText(/^Likes: 0\b/)).toBeVisible();
@@ -179,7 +179,7 @@ describe('Blog app', () => {
         page.once('dialog', (dialog) => dialog.accept());
         await page.getByRole('button', { name: 'delete', exact: true }).click();
         await expect(
-          page.getByRole('paragraph').filter({
+          page.getByRole('alert').filter({
             hasText: /^Blog "A second blog" removed successfully!$/,
           }),
         ).toBeVisible();
