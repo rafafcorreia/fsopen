@@ -1,7 +1,7 @@
 import loginService from '../services/login';
 import { useState } from 'react';
 
-const LoginForm = ({ setUser, setErrorMessage }) => {
+const LoginForm = ({ setUser, setNotification }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
@@ -15,9 +15,9 @@ const LoginForm = ({ setUser, setErrorMessage }) => {
       setUsername('');
       setPassword('');
     } catch {
-      setErrorMessage('wrong credentials');
+      setNotification({ text: 'wrong credentials', type: 'error' });
       setTimeout(() => {
-        setErrorMessage('');
+        setNotification(null);
       }, 5_000);
     }
   };
