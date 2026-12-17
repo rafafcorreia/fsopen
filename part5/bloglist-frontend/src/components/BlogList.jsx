@@ -9,7 +9,7 @@ const BlogList = ({ blogs }) => {
 
   return (
     <div>
-      <h1>blogs</h1>
+      <h2>blogs</h2>
       <ul style={{ margin: '0 10px', padding: 0 }}>
         {sortedBlogsDesc.map((blog) => (
           <li key={blog.id} style={style}>

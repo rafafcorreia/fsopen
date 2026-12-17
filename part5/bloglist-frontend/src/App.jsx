@@ -7,7 +7,7 @@ import LoginForm from './components/LoginForm';
 import Notification from './components/Notification';
 import Blog from './components/Blog';
 import BlogForm from './components/BlogForm';
-import { Box } from '@mui/material';
+import { Box, AppBar, Toolbar, Button, Typography } from '@mui/material';
 
 let notificationTimer = null;
 
@@ -40,22 +40,22 @@ const App = () => {
       setUser(response);
       blogService.setToken(response.token);
       setUpNotification({
-        message: 'Logged in successfully!',
-        success: true,
+        text: 'Logged in successfully!',
+        type: 'success',
       });
       return true;
     } catch (error) {
       if (error.status === 401) {
         setUpNotification({
-          message: 'Wrong username or password',
-          success: false,
+          text: 'Wrong username or password',
+          type: 'error',
         });
         return false;
       }
 
       setUpNotification({
-        message: 'Something gone wrong. Please try again in a few moments',
-        success: false,
+        text: 'Something gone wrong. Please try again in a few moments',
+        type: 'error',
       });
       return false;
     }
@@ -66,8 +66,8 @@ const App = () => {
     setUser(null);
     blogService.setToken(null);
     setUpNotification({
-      message: 'Logged out successfully!',
-      success: true,
+      text: 'Logged out successfully!',
+      type: 'success',
     });
     navigate('/');
   };
@@ -77,22 +77,22 @@ const App = () => {
       const savedBlog = await blogService.create(newBlog);
       setBlogs((current) => current.concat(savedBlog));
       setUpNotification({
-        message: 'Blog created successfully!',
-        success: true,
+        text: 'Blog created successfully!',
+        type: 'success',
       });
       return true;
     } catch (error) {
       if (error.status === 400) {
         setUpNotification({
-          message: 'Title and URL are required',
-          success: false,
+          text: 'Title and URL are required',
+          type: 'error',
         });
         return false;
       }
       if (error.status === 401) {
         setUpNotification({
-          message: 'Session expired. Please log in again before proceeding',
-          success: false,
+          text: 'Session expired. Please log in again before proceeding',
+          type: 'error',
         });
         window.localStorage.removeItem('loggedInBloglistUser');
         blogService.setToken(null);
@@ -101,8 +101,8 @@ const App = () => {
       }
       console.log(error);
       setUpNotification({
-        message: 'Something gone wrong. Please try again in a few moments',
-        success: false,
+        text: 'Something gone wrong. Please try again in a few moments',
+        type: 'error',
       });
       return false;
     }
@@ -121,8 +121,8 @@ const App = () => {
     } catch (error) {
       console.log(error);
       setUpNotification({
-        message: 'Something gone wrong. Please try again in a few moments',
-        success: false,
+        text: 'Something gone wrong. Please try again in a few moments',
+        type: 'error',
       });
     }
   };
@@ -132,32 +132,28 @@ const App = () => {
       await blogService.remove(blog);
       setBlogs((current) => current.filter((b) => b.id !== blog.id));
       setUpNotification({
-        message: `Blog "${blog.title}" removed successfully!`,
-        success: true,
+        text: `Blog "${blog.title}" removed successfully!`,
+        type: 'success',
       });
       return true;
     } catch (error) {
       console.log(error);
       setUpNotification({
-        message: 'Something gone wrong. Please try again in a few moments',
-        success: false,
+        text: 'Something gone wrong. Please try again in a few moments',
+        type: 'error',
       });
       return false;
     }
   };
 
-  const setUpNotification = ({ message, success }) => {
+  const setUpNotification = ({ text, type }) => {
     if (notificationTimer) {
       clearTimeout(notificationTimer);
     }
-    setNotification({ message, success });
+    setNotification({ text, type });
     notificationTimer = setTimeout(() => {
       setNotification(null);
     }, 5_000);
-  };
-
-  const linkStyle = {
-    padding: '5px',
   };
 
   const matchBlog = useMatch('/blogs/:id');
@@ -166,25 +162,46 @@ const App = () => {
     : null;
 
   return (
-    <Box sx={{ margin: 2 }}>
-      <div>
-        <Link style={linkStyle} to="/">
-          blogs
-        </Link>
-        {!user && (
-          <Link style={linkStyle} to="/login">
-            login
-          </Link>
-        )}
-        {user && (
-          <>
-            <Link style={linkStyle} to={'/create'}>
-              new blog
-            </Link>
-            <button onClick={onSubmitLogout}>logout</button>
-          </>
-        )}
-      </div>
+    <Box
+      sx={{
+        margin: { xs: 0, sm: 2 },
+        width: { xs: 1, sm: 0.75, lg: 0.5 },
+        justifySelf: 'center',
+      }}
+    >
+      <AppBar position="static">
+        <Toolbar
+          variant="dense"
+          sx={{
+            justifyContent: 'space-between',
+          }}
+        >
+          <Typography variant="h1" sx={{ fontSize: '1.5em' }}>
+            Bloglist App
+          </Typography>
+
+          <Box>
+            <Button color="inherit" component={Link} to="/">
+              blogs
+            </Button>
+            {!user && (
+              <Button color="inherit" component={Link} to="/login">
+                login
+              </Button>
+            )}
+            {user && (
+              <>
+                <Button color="inherit" component={Link} to="/create">
+                  new blog
+                </Button>
+                <Button color="inherit" onClick={onSubmitLogout}>
+                  logout
+                </Button>
+              </>
+            )}
+          </Box>
+        </Toolbar>
+      </AppBar>
       {notification && <Notification notification={notification} />}
       <Routes>
         <Route path="/login" element={<LoginForm login={login} />} />

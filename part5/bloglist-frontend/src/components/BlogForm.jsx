@@ -29,7 +29,7 @@ const BlogForm = ({ createBlog }) => {
       <form onSubmit={onSubmitNewBlog}>
         <Stack
           spacing={1}
-          sx={{ alignItems: 'start', width: { xs: 1, sm: 1 / 2, md: 1 / 4 } }}
+          sx={{ alignItems: 'start', width: { xs: 1, sm: 1 / 2 } }}
         >
           <TextField
             label="title"

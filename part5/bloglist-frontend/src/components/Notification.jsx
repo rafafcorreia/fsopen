@@ -1,32 +1,13 @@
+import { Alert } from '@mui/material';
+
 const Notification = ({ notification }) => {
-  const { message, success } = notification;
-  let style;
+  const { text, type } = notification;
 
-  const successStyle = {
-    color: 'green',
-    fontSize: '1.5rem',
-    padding: '1rem 0.5rem',
-    backgroundColor: 'lightgrey',
-    border: '4px solid green',
-    borderRadius: '5px',
-  };
-
-  const errorStyle = {
-    color: 'red',
-    fontSize: '1.5rem',
-    padding: '1rem 0.5rem',
-    backgroundColor: 'lightgrey',
-    border: '4px solid red',
-    borderRadius: '5px',
-  };
-
-  if (success) {
-    style = successStyle;
-  } else {
-    style = errorStyle;
-  }
-
-  return <p style={style}>{message}</p>;
+  return (
+    <Alert severity={type} sx={{ marginTop: 2 }}>
+      {text}
+    </Alert>
+  );
 };
 
 export default Notification;
