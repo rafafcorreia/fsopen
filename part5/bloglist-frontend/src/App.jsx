@@ -7,6 +7,7 @@ import LoginForm from './components/LoginForm';
 import Notification from './components/Notification';
 import Blog from './components/Blog';
 import BlogForm from './components/BlogForm';
+import { Box } from '@mui/material';
 
 let notificationTimer = null;
 
@@ -165,7 +166,7 @@ const App = () => {
     : null;
 
   return (
-    <>
+    <Box sx={{ margin: 2 }}>
       <div>
         <Link style={linkStyle} to="/">
           blogs
@@ -201,7 +202,7 @@ const App = () => {
         />
         <Route path="/create" element={<BlogForm createBlog={createBlog} />} />
       </Routes>
-    </>
+    </Box>
   );
 };
 

@@ -1,3 +1,4 @@
+import { Button, Stack, TextField } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -26,37 +27,32 @@ const BlogForm = ({ createBlog }) => {
     <>
       <h2>create new</h2>
       <form onSubmit={onSubmitNewBlog}>
-        <div>
-          <label>
-            title:
-            <input
-              type="text"
-              value={title}
-              onChange={({ target }) => setTitle(target.value)}
-            />
-          </label>
-        </div>
-        <div>
-          <label>
-            author:
-            <input
-              type="text"
-              value={author}
-              onChange={({ target }) => setAuthor(target.value)}
-            />
-          </label>
-        </div>
-        <div>
-          <label>
-            url:
-            <input
-              type="text"
-              value={url}
-              onChange={({ target }) => setUrl(target.value)}
-            />
-          </label>
-        </div>
-        <button type="submit">create</button>
+        <Stack
+          spacing={1}
+          sx={{ alignItems: 'start', width: { xs: 1, sm: 1 / 2, md: 1 / 4 } }}
+        >
+          <TextField
+            label="title"
+            value={title}
+            onChange={({ target }) => setTitle(target.value)}
+            fullWidth
+          />
+          <TextField
+            label="author"
+            value={author}
+            onChange={({ target }) => setAuthor(target.value)}
+            fullWidth
+          />
+          <TextField
+            label="url"
+            value={url}
+            onChange={({ target }) => setUrl(target.value)}
+            fullWidth
+          />
+          <Button type="submit" variant="contained">
+            create
+          </Button>
+        </Stack>
       </form>
     </>
   );
