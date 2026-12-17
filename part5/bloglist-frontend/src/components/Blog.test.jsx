@@ -29,15 +29,18 @@ describe('<Blog />', () => {
     );
 
     expect
-      .soft(screen.getByRole('heading'))
-      .toHaveTextContent(/^John Doe: a test blog$/);
+      .soft(screen.getByRole('heading', { name: /^a test blog$/ }))
+      .toBeVisible();
+    expect
+      .soft(screen.getByRole('heading', { name: /^by John Doe$/ }))
+      .toBeVisible();
     expect
       .soft(screen.getByRole('link'))
       .toHaveTextContent(/^https:\/\/www.test-blog.test$/);
     expect
       .soft(screen.getByRole('link'))
       .toHaveAttribute('href', 'https://www.test-blog.test');
-    expect.soft(screen.getByText(/^Likes: 7\b/)).toBeVisible();
+    expect.soft(screen.getByText(/^7 likes$/)).toBeVisible();
     expect.soft(screen.getByRole('button', { name: 'like' })).toBeVisible();
     expect.soft(screen.getByRole('button', { name: 'like' })).toBeEnabled();
     expect.soft(screen.getByText(/^Added by test user$/)).toBeVisible();
@@ -59,15 +62,18 @@ describe('<Blog />', () => {
     );
 
     expect
-      .soft(screen.getByRole('heading'))
-      .toHaveTextContent(/^John Doe: a test blog$/);
+      .soft(screen.getByRole('heading', { name: /^a test blog$/ }))
+      .toBeVisible();
+    expect
+      .soft(screen.getByRole('heading', { name: /^by John Doe$/ }))
+      .toBeVisible();
     expect
       .soft(screen.getByRole('link'))
       .toHaveTextContent(/^https:\/\/www.test-blog.test$/);
     expect
       .soft(screen.getByRole('link'))
       .toHaveAttribute('href', 'https://www.test-blog.test');
-    expect.soft(screen.getByText(/^Likes: 7\b/)).toBeVisible();
+    expect.soft(screen.getByText(/^7 likes$/)).toBeVisible();
     expect.soft(screen.getByRole('button', { name: 'like' })).toBeVisible();
     expect.soft(screen.getByRole('button', { name: 'like' })).toBeEnabled();
     expect.soft(screen.getByText(/^Added by test user$/)).toBeVisible();
@@ -82,15 +88,18 @@ describe('<Blog />', () => {
     );
 
     expect
-      .soft(screen.getByRole('heading'))
-      .toHaveTextContent(/^John Doe: a test blog$/);
+      .soft(screen.getByRole('heading', { name: /^a test blog$/ }))
+      .toBeVisible();
+    expect
+      .soft(screen.getByRole('heading', { name: /^by John Doe$/ }))
+      .toBeVisible();
     expect
       .soft(screen.getByRole('link'))
       .toHaveTextContent(/^https:\/\/www.test-blog.test$/);
     expect
       .soft(screen.getByRole('link'))
       .toHaveAttribute('href', 'https://www.test-blog.test');
-    expect.soft(screen.getByText(/^Likes: 7\b/)).toBeVisible();
+    expect.soft(screen.getByText(/^7 likes$/)).toBeVisible();
     expect.soft(screen.getByText(/^Added by test user$/)).toBeVisible();
     expect.soft(screen.queryByRole('button', { name: 'like' })).toBe(null);
     expect.soft(screen.queryByRole('button', { name: 'delete' })).toBe(null);

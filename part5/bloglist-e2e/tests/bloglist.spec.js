@@ -159,11 +159,14 @@ describe('Blog app', () => {
 
         await expect(page).toHaveURL(/\/blogs\/\w+$/);
         await expect(page.getByRole('heading', { level: 2 })).toHaveText(
-          /^Test Author: Test Blog$/,
+          /^Test Blog$/,
         );
-        await expect(page.getByText(/^Likes: 0\b/)).toBeVisible();
+        await expect(page.getByRole('heading', { level: 3 })).toHaveText(
+          /^by Test Author$/,
+        );
+        await expect(page.getByText(/^0 likes$/)).toBeVisible();
         await page.getByRole('button', { name: 'like' }).click();
-        await expect(page.getByText(/^Likes: 1\b/)).toBeVisible();
+        await expect(page.getByText(/^1 likes$/)).toBeVisible();
       });
 
       test('can delete a blog', async ({ page }) => {
@@ -202,20 +205,20 @@ describe('Blog app', () => {
 
         await blogC.getByRole('link').click();
         await page.getByRole('button', { name: 'like' }).click();
-        await expect(page.getByText(/^Likes: 1\b/)).toBeVisible();
+        await expect(page.getByText(/^1 likes$/)).toBeVisible();
         await page.getByRole('button', { name: 'like' }).click();
-        await expect(page.getByText(/^Likes: 2\b/)).toBeVisible();
+        await expect(page.getByText(/^2 likes$/)).toBeVisible();
         await page.getByRole('link', { name: 'blogs' }).click();
 
         await blogA.getByRole('link').click();
         await page.getByRole('button', { name: 'like' }).click();
-        await expect(page.getByText(/^Likes: 1\b/)).toBeVisible();
+        await expect(page.getByText(/^1 likes$/)).toBeVisible();
         await page.getByRole('link', { name: 'blogs' }).click();
 
         await expect(blogList).toHaveText([
-          /^A third one by Test Author/,
-          /^Test Blog by Test Author/,
-          /^A second blog by Bar/,
+          /^A third one by Test Author$/,
+          /^Test Blog by Test Author$/,
+          /^A second blog by Bar$/,
         ]);
       });
 
@@ -248,7 +251,10 @@ describe('Blog app', () => {
           await blog.getByRole('link').click();
 
           await expect(
-            page.getByRole('heading', { name: /^Test Author: Test Blog$/ }),
+            page.getByRole('heading', { name: /^Test Blog$/ }),
+          ).toBeVisible();
+          await expect(
+            page.getByRole('heading', { name: /^by Test Author$/ }),
           ).toBeVisible();
           await expect(
             page.getByRole('button', { name: 'delete', exact: true }),

@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { Button, Link, Stack, Typography } from '@mui/material';
 
 const Blog = ({ blog, updateBlog, removeBlog, user }) => {
   const navigate = useNavigate();
@@ -21,22 +22,40 @@ const Blog = ({ blog, updateBlog, removeBlog, user }) => {
   };
 
   return (
-    <>
-      <h2>
-        {blog.author}: {blog.title}
-      </h2>
-      <a href={blog.url} target="_blank">
+    <Stack sx={{ marginTop: 2 }}>
+      <Typography variant="h2" sx={{ fontSize: '2rem', fontWeight: 'bold' }}>
+        {blog.title}
+      </Typography>
+      <Typography variant="h3" sx={{ fontSize: '1rem', color: 'grey' }}>
+        by {blog.author}
+      </Typography>
+      <Link href={blog.url} target="_blank" sx={{ fontSize: '1rem' }}>
         {blog.url}
-      </a>
-      <p>
-        Likes: {blog.likes}{' '}
-        {user && <button onClick={() => handleLike(blog)}>like</button>}
-      </p>
-      <p>Added by {blog.user.name}</p>
-      {user && user.id === blog.user.id && (
-        <button onClick={() => handleDelete(blog)}>delete</button>
-      )}
-    </>
+      </Link>
+      <Typography variant="body1" sx={{ fontSize: '1rem' }}>
+        Added by {blog.user.name}
+      </Typography>
+
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+        <Typography variant="body1" sx={{ fontWeight: 'bold' }}>
+          {blog.likes} likes
+        </Typography>
+        {user && (
+          <Button variant="outlined" onClick={() => handleLike(blog)}>
+            like
+          </Button>
+        )}
+        {user && user.id === blog.user.id && (
+          <Button
+            variant="outlined"
+            color="error"
+            onClick={() => handleDelete(blog)}
+          >
+            delete
+          </Button>
+        )}
+      </Stack>
+    </Stack>
   );
 };
 
